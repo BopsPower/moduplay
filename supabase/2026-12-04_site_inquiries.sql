@@ -1,5 +1,7 @@
 -- 2026-12-04 학원 새 사이트(www.modu-music.com) 상담 신청 저장
--- 모두플레이와 같은 DB. 방문자는 '넣기'만, 보기·고치기·지우기는 관리자(is_admin)만.
+-- 모두플레이와 같은 DB. 신청은 Edge Function `site-inquiry`가 받아 검사한 뒤 넣고(서버 키),
+-- 담당자 메일(gotogma1234@gmail.com, contact@modu-music.com)로 알림을 보냄.
+-- 방문자는 표에 직접 넣을 수 없음. 보기·고치기·지우기는 관리자(is_admin)만.
 
 create table public.site_inquiries (
   id bigint generated always as identity primary key,
@@ -26,11 +28,6 @@ create index site_inquiries_tel_idx on public.site_inquiries (tel, created_at de
 
 alter table public.site_inquiries enable row level security;
 
--- 방문자(로그인 안 함)·로그인 사용자 모두 '넣기'만. 처리 칸은 비워서만 넣을 수 있음
-create policy "inquiries: anyone can submit" on public.site_inquiries
-  for insert to anon, authenticated
-  with check (status = '새 신청' and memo is null and handled_by is null and handled_at is null);
-
 create policy "inquiries: admin read" on public.site_inquiries
   for select to authenticated using (public.is_admin());
 create policy "inquiries: admin update" on public.site_inquiries
@@ -38,7 +35,8 @@ create policy "inquiries: admin update" on public.site_inquiries
 create policy "inquiries: admin delete" on public.site_inquiries
   for delete to authenticated using (public.is_admin());
 
-grant insert on public.site_inquiries to anon, authenticated;
+revoke all on public.site_inquiries from anon;
+revoke insert, truncate, references, trigger on public.site_inquiries from authenticated;
 grant select, update, delete on public.site_inquiries to authenticated;
 
 -- 장난 막기(같은 번호 10분에 3번까지) + 1년 지난 신청 지우기

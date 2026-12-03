@@ -155,9 +155,10 @@
       if (v('website')) { done(); return }
       busy = true; btn.disabled = true; msg.textContent = '보내는 중이에요…'
       var row = { name: v('name'), grade: v('grade'), major: v('major'), goal: v('goal'), campus: v('campus'), tel: tel.replace(/^(\d{3})(\d{3,4})(\d{4})$/, '$1-$2-$3'), message: v('message') || null, agreed: true, page: location.pathname }
-      fetch(SB_URL + '/rest/v1/site_inquiries', { method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify(row) })
-        .then(function (r) { if (!r.ok) return r.text().then(function (t) { throw new Error(t) }); done() })
-        .catch(function (err) { busy = false; btn.disabled = false; msg.textContent = /잠시 뒤/.test(String(err)) ? '같은 번호로 여러 번 신청되었어요. 잠시 뒤에 다시 해 주세요.' : '보내지 못했어요. 전화(홍대 02-6954-1988 · 광명 02-2685-7888)나 카카오톡으로 알려 주세요.' })
+      // 학원 서버 기능(site-inquiry)이 검사 → 저장 → 담당자 메일
+      fetch(SB_URL + '/functions/v1/site-inquiry', { method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(row) })
+        .then(function (r) { if (!r.ok) throw new Error(String(r.status)); done() })
+        .catch(function (err) { busy = false; btn.disabled = false; msg.textContent = /429/.test(String(err)) ? '같은 번호로 여러 번 신청되었어요. 잠시 뒤에 다시 해 주세요.' : '보내지 못했어요. 전화(홍대 02-6954-1988 · 광명 02-2685-7888)나 카카오톡으로 알려 주세요.' })
     }
     function done() {
       f.reset(); busy = false; btn.disabled = false
