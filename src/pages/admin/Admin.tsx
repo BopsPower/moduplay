@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { useEffect, useState, type FormEvent } from 'react'
 import Shell from '../../components/Shell'
 import { supabase, type Student, type Teacher } from '../../lib/supabase'
@@ -60,7 +61,7 @@ export default function Admin() {
   return (
     <Shell teacher>
       <div>
-        <p className="muted" style={{ margin: '0 0 4px', fontSize: 14 }}>관리자 화면 · {BRAND.academyShort}</p>
+        <p className="muted" style={{ margin: '0 0 4px', fontSize: 14 }}>관리자 화면 · {BRAND.academyShort} · <Link to="/admin/inquiries" style={{ color: 'var(--accent-deep)' }}>학원 사이트 상담 신청 ›</Link></p>
         <h1 className="title">회원 관리</h1>
       </div>
 
