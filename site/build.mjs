@@ -87,8 +87,10 @@ function render(file) {
     ogimage: meta.og ? SITE + meta.og : SITE + '/img/og.jpg',
     bodyclass: meta.bodyclass || '', nav: navHtml(meta.nav), mnav: navHtml(meta.nav, true),
     mine: MINE.map(([t, h]) => `<a href="${h}">${t}</a>`).join(''),
-    head: meta.head || '', crumbs: crumbs(meta), body,
+    head: meta.head || '', crumbs: crumbs(meta),
   }
+  // 본문 안의 {{crumbs}} 같은 자리도 먼저 채움 (본문을 틀에 넣은 뒤에는 다시 안 훑음)
+  map.body = body.replace(/\{\{(\w+)\}\}/g, (all, k) => (k in map ? map[k] : all))
   html = html.replace(/\{\{(\w+)\}\}/g, (_, k) => (k in map ? map[k] : ''))
   const out = meta.path === '/' ? 'index.html' : meta.path.replace(/^\//, '') + '.html'
   fs.mkdirSync(path.dirname(path.join(OUT, out)), { recursive: true })

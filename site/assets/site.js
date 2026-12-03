@@ -78,19 +78,20 @@
   // 레이팅 표 (예시 값)
   var grid = $('#grid')
   if (grid) {
-    var AREAS = ['실기', '청음', '이론', '예술성']
+    // 전공군마다 평가 4영역 (지금 사이트 교육시스템 페이지 기준)
+    var AREAS = { '기악': ['테크닉', '즉흥연주', '예술성', '초견'], '보컬': ['보컬테크닉', '액팅', '무대경험', '시창이론'], '싱어송라이터': ['보컬테크닉', '작곡기술', '악기활용', '예술성'], '미디작곡': ['작곡기술', '프로덕션', '악기활용', '예술성'] }
     var EX = { '기악': [[3, 2, 2, 4], [4, 4, 3, 5], [6, 5, 5, 6]], '보컬': [[4, 2, 1, 5], [5, 3, 3, 6], [6, 5, 4, 7]], '싱어송라이터': [[3, 3, 2, 5], [4, 4, 3, 6], [5, 5, 5, 7]], '미디작곡': [[2, 3, 3, 4], [3, 4, 5, 5], [5, 5, 6, 6]] }
     var WHEN = ['처음', '3개월 뒤', '6개월 뒤'], major = '보컬', when = 0
     var mj = $('#majors'), wh = $('#when')
     mj.innerHTML = Object.keys(EX).map(function (k) { return '<button type="button" aria-pressed="' + (k === major) + '">' + k + '</button>' }).join('')
     wh.innerHTML = WHEN.map(function (k, i) { return '<button type="button" aria-pressed="' + (i === when) + '">' + k + '</button>' }).join('')
     var html = '<span></span>'; for (var i = 1; i <= 10; i++) html += '<span class="h">' + i + '</span>'; html += '<span class="h">단계</span>'
-    AREAS.forEach(function (a) { html += '<span class="nm">' + a + '</span>'; for (var i = 1; i <= 10; i++) html += '<span class="c"></span>'; html += '<span class="lv">0</span>' })
+    for (var r = 0; r < 4; r++) { html += '<span class="nm"></span>'; for (var i = 1; i <= 10; i++) html += '<span class="c"></span>'; html += '<span class="lv">0</span>' }
     grid.innerHTML = html
-    var cells = $$('.c', grid), lvs = $$('.lv', grid)
+    var cells = $$('.c', grid), lvs = $$('.lv', grid), nms = $$('.nm', grid)
     var draw = function () {
       var v = EX[major][when]
-      AREAS.forEach(function (a, r) { cells.slice(r * 10, r * 10 + 10).forEach(function (c, i) { c.className = 'c' + (i < v[r] ? ' on' : '') + (i === v[r] - 1 ? ' top' : '') }); lvs[r].textContent = v[r] })
+      AREAS[major].forEach(function (a, r) { nms[r].textContent = a; cells.slice(r * 10, r * 10 + 10).forEach(function (c, i) { c.className = 'c' + (i < v[r] ? ' on' : '') + (i === v[r] - 1 ? ' top' : '') }); lvs[r].textContent = v[r] })
       $('#board-title').textContent = major + ' 레이팅 표 · ' + WHEN[when]
     }
     ;[].forEach.call(mj.children, function (b) { b.onclick = function () { major = b.textContent;[].forEach.call(mj.children, function (x) { x.setAttribute('aria-pressed', x === b) }); draw() } })
