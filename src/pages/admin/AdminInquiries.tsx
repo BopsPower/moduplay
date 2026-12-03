@@ -89,6 +89,12 @@ export default function AdminInquiries() {
               <span className="pill">{r.campus}</span>
               {r.page && <span className="muted" style={{ fontSize: 12 }}>신청 페이지 {r.page}</span>}
             </div>
+            {/* 개인정보처리방침 제8조: 만 14세 미만은 첫 연락 때 보호자 동의 확인 (중2는 생일 전이면 만 13세) */}
+            {['초등학생', '중1', '중2'].includes(r.grade) && (
+              <p style={{ margin: 0, fontSize: 13, background: '#fff4c2', padding: '6px 10px', borderRadius: 8 }}>
+                만 14세 미만이면 첫 연락 때 보호자 동의를 확인하고 메모에 남겨 주세요. 확인되지 않으면 이 신청을 지워 주세요.
+              </p>
+            )}
             {r.message && <p style={{ margin: 0, whiteSpace: 'pre-wrap', fontSize: 14, background: 'var(--bg-soft, #f6f1ea)', padding: '8px 10px', borderRadius: 10 }}>{r.message}</p>}
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
               {STATUS.map(s => (
