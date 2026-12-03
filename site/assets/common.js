@@ -17,7 +17,10 @@
     f.allow = 'autoplay; fullscreen; picture-in-picture'
     f.src = 'https://player.vimeo.com/video/' + (p ? VID_PORT : VID_LAND) + '?background=1&autoplay=1&loop=1&muted=1&dnt=1'
     f.onload = function () { setTimeout(function () { f.classList.add('on') }, 900) }
-    box.appendChild(f)
+    ;(box.querySelector('.bgvid') || box).appendChild(f)
+    // 상자를 꽉 채우게 크기 맞춤 (16:9 / 9:16)
+    var fit = function () { var r = box.getBoundingClientRect(), k = p ? 16 / 9 : 9 / 16, w = Math.max(r.width, r.height / k), h = Math.max(r.height, r.width * k); f.style.width = Math.ceil(w) + 'px'; f.style.height = Math.ceil(h) + 'px' }
+    fit(); addEventListener('resize', fit)
   })
 
   // 소리 켜고 영상 보기
