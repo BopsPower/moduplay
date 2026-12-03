@@ -624,3 +624,16 @@ body{background:#fff;color:var(--ink)}
 @media (max-width:700px){.paths{grid-template-columns:1fr}}
 .hours-tbl{width:100%;max-width:560px;border-collapse:collapse;font-size:15.5px;margin-top:14px}
 .hours-tbl th,.hours-tbl td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left}
+/* 영상 카드 */
+.vcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.vc{display:flex;flex-direction:column;border:0;padding:0;background:none;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.vc[hidden]{display:none}
+.vc .th{position:relative;display:block;border-radius:16px;overflow:hidden;aspect-ratio:16/9;background:#000}
+.vc .th img{width:100%;height:100%;object-fit:cover;transition:transform .4s}
+.vc:hover .th img{transform:scale(1.04)}
+.vc .play{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;background:var(--orange);display:grid;place-items:center}
+.vc .tx{display:block;padding:10px 2px 0}
+.vc .y{display:inline-block;font-size:12px;font-weight:700;color:#b5530b;margin-right:6px}
+.vc b{font-size:16px;line-height:1.4}
+.vc small{display:block;font-size:13.5px;color:var(--muted);margin-top:2px}
+.chap.dark .vc small{color:var(--on-ink-muted)}

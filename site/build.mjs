@@ -65,6 +65,22 @@ function faces() {
 }
 const COUNT = { coaches: COACHES.length }
 
+// 영상 (src/data/videos.json) — 누르면 유튜브(nocookie)로 크게
+const VIDS = fs.existsSync(path.join(SRC, 'data', 'videos.json')) ? JSON.parse(read(path.join(SRC, 'data', 'videos.json'))) : {}
+const PLAY = '<span class="play" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="#fff"/></svg></span>'
+function videos(opts) {
+  const list = (VIDS[opts.set] || []).slice(0, opts.limit ? Number(opts.limit) : undefined)
+  return list.map(v => {
+    const name = v.what ? `${v.year} ${v.what} 합격 ${v.who}` : v.title
+    const tx = v.what ? `<span class="y">${esc(v.year)}</span><b>${esc(v.what)}</b><small>${esc(v.who)}</small>` : `<b>${esc(v.title)}</b>`
+    return `<button type="button" class="vc" data-yt="${esc(v.id)}"${v.year ? ` data-major="${esc(v.year)}"` : ''} aria-label="${esc(name)} 영상 재생"><span class="th"><img src="https://i.ytimg.com/vi/${esc(v.id)}/hqdefault.jpg" alt="" loading="lazy" width="480" height="360">${PLAY}</span><span class="tx">${tx}</span></button>`
+  }).join('')
+}
+function vyears(opts) {
+  const ys = [...new Set((VIDS[opts.set] || []).map(v => v.year).filter(Boolean))]
+  return `<div class="coach-bar" role="group" aria-label="연도로 거르기" data-coach-filter="${esc(opts.target)}"><button type="button" data-k="all" aria-pressed="true">전체</button>${ys.map(y => `<button type="button" data-k="${y}" aria-pressed="false">${y}</button>`).join('')}</div>`
+}
+
 // 시설 사진 (src/data/facilities.json) — 방마다 대표 사진 한 장, 누르면 그 방 사진 모두
 const FAC = fs.existsSync(path.join(SRC, 'data', 'facilities.json')) ? JSON.parse(read(path.join(SRC, 'data', 'facilities.json'))) : {}
 function rooms(opts) {
@@ -76,6 +92,8 @@ function partials(html, depth = 0) {
   if (depth > 5) return html
   html = html.replace(/<!--@coaches([^>]*)-->/g, (_, a) => coachCards(Object.fromEntries([...a.matchAll(/(\w+)=?([^\s]*)/g)].map(m => [m[1], m[2] || true]))))
   html = html.replace(/<!--@faces-->/g, () => faces())
+  html = html.replace(/<!--@videos([^>]*)-->/g, (_, a) => videos(Object.fromEntries([...a.matchAll(/(\w+)=([^\s]*)/g)].map(m => [m[1], m[2]]))))
+  html = html.replace(/<!--@vyears([^>]*)-->/g, (_, a) => vyears(Object.fromEntries([...a.matchAll(/(\w+)=([^\s]*)/g)].map(m => [m[1], m[2]]))))
   html = html.replace(/<!--@coachstats([^>]*)-->/g, (_, a) => coachStats(Object.fromEntries([...a.matchAll(/(\w+)=([^\s]*)/g)].map(m => [m[1], m[2]]))))
   html = html.replace(/<!--@rooms([^>]*)-->/g, (_, a) => rooms(Object.fromEntries([...a.matchAll(/(\w+)=([^\s]*)/g)].map(m => [m[1], m[2]]))))
   html = html.replace(/\{\{count:(\w+)\}\}/g, (_, k) => COUNT[k] ?? '')
