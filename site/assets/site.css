@@ -81,19 +81,19 @@ body{background:#fff;color:var(--ink)}
 .when{display:flex;gap:6px}
 .when button{height:38px;padding:0 14px;font-size:14px}
 .when button[aria-pressed=true]{background:var(--orange);border-color:var(--orange);color:#fff}
-.grid{margin-top:22px;display:grid;grid-template-columns:92px repeat(10,1fr) 48px;gap:6px;align-items:center}
+.grid{margin-top:22px;display:grid;grid-template-columns:92px repeat(10,1fr) 62px;gap:6px;align-items:center}
 .grid .h{font-size:12px;color:var(--muted);text-align:center}
 .grid .nm{font-weight:700;font-size:15px}
 .grid .c{height:34px;border-radius:7px;background:var(--stone);transition:background .35s}
 .grid .c.on{background:#ffd2ad}
 .grid .c.top{background:var(--orange)}
-.grid .lv{font-family:var(--font-title);font-weight:800;font-size:22px;text-align:right}
+.grid .lv{font-family:var(--font-title);font-weight:800;font-size:22px;text-align:right;white-space:nowrap}
 .board .note{margin-top:18px;padding-top:16px;border-top:1px dashed var(--line);font-size:13.5px;color:var(--muted)}
 .why{margin-top:24px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .why div{background:#fff;border-radius:18px;padding:20px;border:1px solid var(--line)}
 .why b{display:block;font-family:var(--font-title);font-size:18px}
 .why span{display:block;margin-top:6px;font-size:14.5px;color:var(--muted)}
-@media (max-width:620px){.board{padding:18px 14px}.grid{grid-template-columns:70px repeat(10,1fr) 30px;gap:3px}.grid .c{height:26px;border-radius:5px}.grid .h{font-size:10px}.grid .nm{font-size:13px}.grid .lv{font-size:17px}.why{grid-template-columns:1fr}}
+@media (max-width:620px){.board{padding:18px 14px}.grid{grid-template-columns:62px repeat(10,1fr) 44px;gap:3px}.grid .c{height:26px;border-radius:5px}.grid .h{font-size:10px}.grid .nm{font-size:13px}.grid .lv{font-size:13px}.why{grid-template-columns:1fr}}
 
 /* 3. 무대 */
 .stagewall{display:grid;grid-template-columns:1.4fr 1fr;grid-template-rows:auto auto;gap:14px}
@@ -697,3 +697,28 @@ body{background:#fff;color:var(--ink)}
 .story-quote{margin-top:40px;font-family:var(--font-title);font-weight:800;font-size:clamp(26px,3.2vw,38px);line-height:1.3}
 .cycle-h{margin-top:34px;margin-bottom:12px;font-family:var(--font-title);font-weight:800;font-size:20px}
 @media (max-width:700px){.story{grid-template-columns:auto 1fr auto}.story .v{width:72px;height:72px;font-size:34px}.story .goal{grid-column:1/-1}}
+
+/* 교육시스템: 두 관문, 레이팅 기준표, 성장 기간 */
+.gates{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.gates > div{border-radius:20px;padding:22px 24px;background:#fff;border:1.5px solid var(--line)}
+.gates > div.hi{background:var(--ink);color:var(--on-ink);border-color:var(--ink)}
+.gates .v{display:block;font-family:var(--font-title);font-weight:800;font-size:44px;line-height:1;color:var(--orange)}
+.gates b{display:block;font-family:var(--font-title);font-size:20px;margin-top:8px}
+.gates p{margin-top:6px;font-size:15px;color:var(--muted)}
+.gates .hi p{color:var(--on-ink-muted)}
+.rmap-d{margin-top:16px}
+.rmap-d summary{cursor:pointer;font-weight:700;padding:12px 0}
+.rmap{width:100%;border-collapse:collapse;font-size:15px;background:#fff}
+.rmap th,.rmap td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.rmap th{font-size:13.5px;color:var(--muted)}
+.rmap td:first-child{font-family:var(--font-title);font-weight:800;white-space:nowrap}
+.tnote{margin-top:10px;font-size:13.5px;color:var(--muted)}
+.grow{margin-top:28px;border-radius:22px;padding:24px 26px;background:var(--soft)}
+.grow b{font-family:var(--font-title);font-size:22px}
+.grow ol{list-style:none;padding:0;margin:14px 0 0;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.grow li{font-size:15.5px;font-weight:600}
+.grow li span{display:block;font-size:12.5px;font-weight:700;color:#b5530b;margin-bottom:2px}
+@media (max-width:700px){.gates{grid-template-columns:1fr}.grow ol{grid-template-columns:1fr}}
+
+.cards.three{grid-template-columns:repeat(3,1fr)}
+@media (max-width:900px){.cards.three{grid-template-columns:1fr}}

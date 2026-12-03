@@ -95,14 +95,16 @@
     var mj = $('#majors'), wh = $('#when')
     mj.innerHTML = Object.keys(EX).map(function (k) { return '<button type="button" aria-pressed="' + (k === major) + '">' + k + '</button>' }).join('')
     wh.innerHTML = WHEN.map(function (k, i) { return '<button type="button" aria-pressed="' + (i === when) + '">' + k + '</button>' }).join('')
-    var html = '<span></span>'; for (var i = 1; i <= 10; i++) html += '<span class="h">' + i + '</span>'; html += '<span class="h">단계</span>'
+    var html = '<span></span>'; for (var i = 1; i <= 10; i++) html += '<span class="h">' + (i % 2 ? '' : (i / 4).toFixed(1)) + '</span>'; html += '<span class="h">점</span>'
+    var pt = function (x) { return x % 1 === 0 ? x.toFixed(1) : String(+x.toFixed(2)) }
     for (var r = 0; r < 4; r++) { html += '<span class="nm"></span>'; for (var i = 1; i <= 10; i++) html += '<span class="c"></span>'; html += '<span class="lv">0</span>' }
     grid.innerHTML = html
     var cells = $$('.c', grid), lvs = $$('.lv', grid), nms = $$('.nm', grid)
     var draw = function () {
       var v = EX[major][when]
-      AREAS[major].forEach(function (a, r) { nms[r].textContent = a; cells.slice(r * 10, r * 10 + 10).forEach(function (c, i) { c.className = 'c' + (i < v[r] ? ' on' : '') + (i === v[r] - 1 ? ' top' : '') }); lvs[r].textContent = v[r] })
-      $('#board-title').textContent = major + ' 레이팅 표 · ' + WHEN[when]
+      AREAS[major].forEach(function (a, r) { nms[r].textContent = a; cells.slice(r * 10, r * 10 + 10).forEach(function (c, i) { c.className = 'c' + (i < v[r] ? ' on' : '') + (i === v[r] - 1 ? ' top' : '') }); lvs[r].textContent = pt(v[r] / 4) })
+      var sum = v.reduce(function (a, b) { return a + b }, 0) / 4
+      $('#board-title').textContent = major + ' 레이팅 ' + pt(sum) + '점 · ' + WHEN[when]
     }
     ;[].forEach.call(mj.children, function (b) { b.onclick = function () { major = b.textContent;[].forEach.call(mj.children, function (x) { x.setAttribute('aria-pressed', x === b) }); draw() } })
     ;[].forEach.call(wh.children, function (b, i) { b.onclick = function () { when = i;[].forEach.call(wh.children, function (x) { x.setAttribute('aria-pressed', x === b) }); draw() } })
