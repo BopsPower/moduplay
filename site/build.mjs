@@ -57,7 +57,7 @@ function coachCards(opts) {
     const head = opts.detail ? (c.tag || '') : (c.tag || c.creds[0] || '')
     const more = opts.detail ? `<ul class="creds">${c.creds.slice(0, opts.max ? Number(opts.max) : 9).map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''
     const badge = BERKLEE(c) ? '<span class="bk">버클리음대</span>' : ''
-    const card = esc(JSON.stringify({ n: c.name, e: c.en || '', m: role, t: c.tag || '', c: c.creds, p: src, v: c.videos || [] }))
+    const card = esc(JSON.stringify({ n: c.name, e: c.en || '', m: role, t: c.tag || '', c: c.creds, p: src, v: (COACH_VIDS[c.id] || []).slice(0, 6) }))
     return `<article class="coach" data-major="${esc(c.majors.join(' '))}" id="${c.id}" data-c="${card}" tabindex="0" role="button" aria-label="${esc(c.name)} 코치 프로필 보기"><div class="ph">${ph}${badge}</div><div class="tx"><span class="mj">${esc(role)}</span><h3>${esc(c.name)}</h3>${c.en ? `<span class="en">${esc(c.en)}</span>` : ''}${head ? `<p>${esc(head)}</p>` : ''}${more}</div></article>`
   }).join('')
 }
@@ -67,11 +67,33 @@ function faces() {
 const COUNT = { coaches: COACHES.length }
 
 // 영상 (src/data/videos.json) — 누르면 유튜브(nocookie)로 크게
-const VIDS = fs.existsSync(path.join(SRC, 'data', 'videos.json')) ? JSON.parse(read(path.join(SRC, 'data', 'videos.json'))) : {}
+// 영상: 학원 DB(site_videos, 관리 화면에서 '공개'한 것)를 먼저 읽고, 못 읽으면 src/data/videos.json
+// 관리 화면: 모두플레이 /admin/site-videos (유튜브 새 영상은 매일 '검토 대기'로 들어옴)
+let VIDS = fs.existsSync(path.join(SRC, 'data', 'videos.json')) ? JSON.parse(read(path.join(SRC, 'data', 'videos.json'))) : {}
+const COACH_VIDS = {}
+let VIDS_SRC = 'json'
+try {
+  const SB = 'https://stnyjclifmcbxeorcoje.supabase.co', KEY = 'sb_publishable_hmkC7AtX0mpLovYJZbRkxA_C7ZQDZXm'
+  const r = await fetch(`${SB}/rest/v1/site_videos?select=video_id,category,title,year,what,who,coach_ids,sort,published_at&status=eq.public&order=sort.asc.nullsfirst,published_at.desc.nullslast`, { headers: { apikey: KEY }, signal: AbortSignal.timeout(10000) })
+  if (!r.ok) throw new Error('HTTP ' + r.status)
+  const rows = await r.json()
+  if (!Array.isArray(rows) || rows.length < 10) throw new Error('rows ' + (rows && rows.length))
+  const sets = { success: [], performance: [], ensemble: [], openmic: [] }
+  for (const v of rows) {
+    if (!/^[A-Za-z0-9_-]{6,20}$/.test(v.video_id || '')) continue
+    for (const c of v.coach_ids || []) (COACH_VIDS[c] = COACH_VIDS[c] || []).push(v.video_id)
+    if (!sets[v.category]) continue
+    if (v.category === 'success') { if (v.year && v.what && v.who) sets.success.push({ id: v.video_id, title: v.title || '', year: v.year, what: v.what, who: v.who }) }
+    else if (v.title) sets[v.category].push({ id: v.video_id, title: v.title })
+  }
+  VIDS = sets
+  VIDS_SRC = 'db'
+  console.log('영상: DB에서', rows.length, '개 (합격', sets.success.length, '· 코치 공연', sets.performance.length, '· 앙상블', sets.ensemble.length, '· 오픈마이크', sets.openmic.length, ')')
+} catch (e) { console.warn('영상: DB를 못 읽어 videos.json을 씁니다 —', e.message) }
 const PLAY = '<span class="play" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="#fff"/></svg></span>'
 function videos(opts) {
   const list = (VIDS[opts.set] || []).slice(0, opts.limit ? Number(opts.limit) : undefined)
-  return list.map(v => {
+  return `<!-- videos:${VIDS_SRC} -->` + list.map(v => {
     const name = v.what ? `${v.year} ${v.what} 합격 ${v.who}` : v.title
     const tx = v.what ? `<span class="y">${esc(v.year)}</span><b>${esc(v.what)}</b><small>${esc(v.who)}</small>` : `<b>${esc(v.title)}</b>`
     return `<button type="button" class="vc" data-yt="${esc(v.id)}"${v.year ? ` data-major="${esc(v.year)}"` : ''} aria-label="${esc(name)} 영상 재생"><span class="th"><img src="https://i.ytimg.com/vi/${esc(v.id)}/hqdefault.jpg" alt="" loading="lazy" width="480" height="360">${PLAY}</span><span class="tx">${tx}</span></button>`
@@ -204,5 +226,8 @@ const ART = POSTS.map(p => {
 const today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10) // 한국 날짜
 const urls = made.map(x => ({ loc: SITE + (x.path === '/main' ? '/' : x.path), lastmod: today }))
   .concat(POSTS.map(p => ({ loc: `${SITE}/${p.b}/${p.id}`, lastmod: (p.date || today).slice(0, 10) })))
+// 관리 화면(모두플레이)에서 코치를 고를 때 쓰는 공개 목록 (이름·전공만)
+fs.mkdirSync(path.join(OUT, 'data'), { recursive: true })
+fs.writeFileSync(path.join(OUT, 'data', 'coaches.json'), JSON.stringify(COACHES.map(c => ({ id: c.id, name: c.name, majors: c.majors }))))
 fs.writeFileSync(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `  <url><loc>${u.loc}</loc><lastmod>${u.lastmod}</lastmod></url>`).join('\n')}\n</urlset>\n`)
 console.log('페이지', made.length + '개:', made.map(x => x.path).join(' '), '/ 소식 글', ART.length + '개')
