@@ -188,7 +188,7 @@ function render(file, rawText) {
   fs.mkdirSync(path.dirname(path.join(OUT, out)), { recursive: true })
   fs.writeFileSync(path.join(OUT, out), html)
   if (meta.path === '/main') fs.writeFileSync(path.join(OUT, 'index.html'), html) // 홈은 / 와 /main 둘 다 (canonical은 /)
-  return { out, path: meta.path }
+  return { out, path: meta.path, nomap: !!meta.nomap }
 }
 
 // 1) dist 비우고 정적 파일 복사 (src·dist·빌드 파일 빼고 전부)
@@ -224,7 +224,7 @@ const ART = POSTS.map(p => {
 })
 // 4) sitemap.xml (실제 주소 기준. 테스트 중에는 robots.txt 가 전부 막고 있음)
 const today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10) // 한국 날짜
-const urls = made.map(x => ({ loc: SITE + (x.path === '/main' ? '/' : x.path), lastmod: today }))
+const urls = made.filter(x => !x.nomap).map(x => ({ loc: SITE + (x.path === '/main' ? '/' : x.path), lastmod: today }))
   .concat(POSTS.map(p => ({ loc: `${SITE}/${p.b}/${p.id}`, lastmod: (p.date || today).slice(0, 10) })))
 // 관리 화면(모두플레이)에서 코치를 고를 때 쓰는 공개 목록 (이름·전공만)
 fs.mkdirSync(path.join(OUT, 'data'), { recursive: true })

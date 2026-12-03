@@ -182,6 +182,8 @@
       f.reset(); busy = false; btn.disabled = false
       msg.textContent = '신청이 접수됐어요. 담당자가 확인하고 연락드릴게요.'
       try { if (window.gtag) gtag('event', 'generate_lead', { form: 'rating_test' }); if (window.dataLayer) dataLayer.push({ event: 'apply_submit' }) } catch (x) {}
+      // 신청 완료 페이지(/thanks)로 넘김 — 전환을 재는 자리. 개인정보는 주소에 싣지 않음
+      setTimeout(function () { location.href = '/thanks' }, 300)
     }
   })
 })()
