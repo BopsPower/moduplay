@@ -512,3 +512,39 @@ body{background:#fff;color:var(--ink)}
 .gnav:hover{background:rgba(255,255,255,.3)}
 .gnav.p{left:8px}.gnav.n{right:8px}
 .chap.stone .rooms li{background:#fff}
+/* 전공 탭 · 수업 구조 */
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:22px}
+.tabs button{height:46px;padding:0 20px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font:inherit;font-weight:700;font-size:15.5px;cursor:pointer;color:var(--ink)}
+.tabs button[aria-selected=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.tabp[hidden]{display:none}
+.tabh{font-size:26px}.tabh span{font-size:15px;color:var(--muted);font-weight:500;margin-left:8px;font-family:var(--font-body)}
+.struct{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+.struct .col{border-radius:18px;padding:18px;background:var(--stone)}
+.struct .col.main{background:var(--ink);color:var(--on-ink)}
+.struct .col > b{display:block;font-family:var(--font-title);font-size:20px}
+.struct .col > b small{display:block;font-family:var(--font-body);font-size:12px;font-weight:500;color:var(--muted);letter-spacing:.02em}
+.struct .col.main > b small{color:var(--on-ink-muted)}
+.struct ul{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:6px}
+.struct li{border-radius:12px;padding:9px 12px;background:#fff;font-weight:700;font-size:15px}
+.struct li small{display:block;font-size:11.5px;font-weight:500;color:#b5530b}
+.struct .main li{background:var(--ink-2);color:var(--on-ink);font-weight:500}
+.struct .main li.plus{background:var(--orange);color:#fff;font-weight:700}
+.struct-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.struct-row > div{border-radius:16px;padding:14px 16px;border:1.5px solid var(--line);background:#fff}
+.chap.dark .struct-row > div{background:var(--ink-2);border-color:var(--on-ink-line)}
+.struct-row b{display:block;font-size:16.5px}
+.struct-row span{font-size:13.5px;color:var(--muted)}
+.chap.dark .struct-row span{color:var(--on-ink-muted)}
+.evalflow{display:flex;align-items:center;gap:8px;margin-top:16px;flex-wrap:wrap}
+.evalflow span{padding:10px 16px;border-radius:999px;border:1.5px solid var(--line);font-weight:700;font-size:15px;background:#fff}
+.evalflow span.on{background:var(--orange);border-color:var(--orange);color:#fff}
+.evalflow i{width:22px;height:2px;background:var(--line)}
+.crit{width:100%;border-collapse:collapse;margin-top:24px;font-size:15.5px}
+.crit caption{text-align:left;font-family:var(--font-title);font-weight:700;font-size:18px;padding-bottom:10px}
+.crit th,.crit td{text-align:left;padding:13px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.crit thead th{border-bottom:2px solid var(--ink);font-size:13.5px;color:var(--muted)}
+.crit tbody th{width:34%;font-size:16px}
+.crit tbody th small{display:block;font-size:12px;font-weight:500;color:#b5530b}
+.crit td{color:var(--muted)}
+@media (max-width:760px){.struct,.struct-row{grid-template-columns:1fr}.tabs button{flex:1 1 40%;padding:0 10px}}
+@media (max-width:760px){.struct .col:not(.main) ul{grid-template-columns:1fr 1fr}}

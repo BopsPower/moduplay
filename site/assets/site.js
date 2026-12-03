@@ -110,6 +110,18 @@
     onSeen(grid, function (now) { if (now) return; setTimeout(function () { wh.children[1].click() }, 900); setTimeout(function () { wh.children[2].click() }, 1900) }, .5)
   }
 
+  // 탭 (전공별 수업 등): 내용은 모두 HTML에 있고 보이는 것만 바꿈
+  $$('[data-tabs]').forEach(function (box) {
+    var tabs = $$('[role=tab]', box)
+    var pick = function (t) { tabs.forEach(function (x) { var on = x === t; x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1; $('#' + x.getAttribute('aria-controls')).hidden = !on }) }
+    tabs.forEach(function (t, i) {
+      t.onclick = function () { pick(t) }
+      t.onkeydown = function (e) { var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (d) { var n = tabs[(i + d + tabs.length) % tabs.length]; pick(n); n.focus() } }
+    })
+    var h = location.hash.slice(1); var byHash = tabs.filter(function (t) { return t.id === 't-' + h })[0]
+    pick(byHash || tabs.filter(function (t) { return t.getAttribute('aria-selected') === 'true' })[0] || tabs[0])
+  })
+
   // 코치 거르기 (전공 단추)
   $$('[data-coach-filter]').forEach(function (bar) {
     var list = $(bar.dataset.coachFilter)
