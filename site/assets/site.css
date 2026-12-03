@@ -548,3 +548,31 @@ body{background:#fff;color:var(--ink)}
 .crit td{color:var(--muted)}
 @media (max-width:760px){.struct,.struct-row{grid-template-columns:1fr}.tabs button{flex:1 1 40%;padding:0 10px}}
 @media (max-width:760px){.struct .col:not(.main) ul{grid-template-columns:1fr 1fr}}
+/* 유학 */
+.schoolcards{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.schoolcards article{border-radius:20px;padding:22px;background:#fff}
+.schoolcards .k{font-size:13.5px;font-weight:700;color:#b5530b}
+.schoolcards h3{font-size:26px;margin-top:2px}
+.schoolcards h3 small{font-family:var(--font-body);font-size:13px;font-weight:500;color:var(--muted);margin-left:6px}
+.schoolcards dl{margin:14px 0 0;display:grid;gap:8px}
+.schoolcards dl div{display:grid;grid-template-columns:86px 1fr;gap:10px;font-size:15px}
+.schoolcards dt{color:var(--muted)}
+.schoolcards dd{margin:0;font-weight:700}
+@media (max-width:700px){.schoolcards{grid-template-columns:1fr}}
+.abroadwall{display:grid;grid-template-columns:1fr 1.6fr 1fr;gap:12px;align-items:stretch}
+.abroadwall > img{width:100%;height:100%;object-fit:cover;border-radius:18px;aspect-ratio:560/792}
+.abroadwall .vid{border-radius:18px}
+@media (max-width:700px){.abroadwall{grid-template-columns:1fr 1fr}.abroadwall .vid{grid-column:span 2;order:-1;aspect-ratio:16/10}}
+.flow.five{grid-template-columns:1fr}
+.flow.five > div{padding:16px 0!important;border-left:0!important;display:grid;grid-template-columns:42px 1fr;column-gap:4px}
+.flow.five > div::before{grid-row:span 2}
+.flow.five b{margin-top:2px}
+.flow.five > div + div{border-top:1px solid var(--line)}
+.faq{border-top:2px solid var(--ink)}
+.qa{border-bottom:1px solid var(--line)}
+.qa summary{list-style:none;cursor:pointer;padding:20px 40px 20px 0;font-weight:700;font-size:17px;position:relative}
+.qa summary::-webkit-details-marker{display:none}
+.qa summary::after{content:'+';position:absolute;right:6px;top:16px;font-size:24px;font-weight:500;color:var(--orange)}
+.qa[open] summary::after{content:'–'}
+.qa p{padding:0 0 22px;color:var(--muted);font-size:16px;max-width:720px}
+@media (min-width:701px){.abroadwall .vid{aspect-ratio:auto}}
