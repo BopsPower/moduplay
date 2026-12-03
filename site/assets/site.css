@@ -744,3 +744,25 @@ body{background:#fff;color:var(--ink)}
 .motto{word-break:keep-all}
 .motto br.m{display:none}
 @media (max-width:700px){.motto br.m{display:inline}}
+
+/* 코치 프로필 크게 보기 */
+.coach[data-c]{cursor:pointer}
+.coach[data-c]:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.modal.profm .box{aspect-ratio:auto;width:min(880px,100%);max-height:86vh;overflow:auto;background:#fff;border-radius:22px}
+.modal.profm .x{position:sticky;top:12px;float:right;margin:12px 12px 0 0;z-index:2;background:rgba(0,0,0,.6);border-color:transparent}
+.prof{display:grid;grid-template-columns:minmax(0,340px) 1fr;gap:28px;padding:28px;color:var(--ink)}
+.prof .pp img{width:100%;border-radius:16px;aspect-ratio:4/5;object-fit:cover;background:var(--stone)}
+.prof .mj{font-size:13.5px;font-weight:700;color:#b5530b}
+.prof h3{font-family:var(--font-title);font-size:30px;margin-top:4px}
+.prof .en{display:block;font-size:13px;color:var(--muted);letter-spacing:.04em;margin-top:2px}
+.prof .tg{margin-top:12px;font-weight:700}
+.prof ul{margin:14px 0 0;padding-left:18px;display:grid;gap:6px;font-size:15px;color:var(--muted)}
+.prof .pvs{margin-top:20px;display:grid;gap:10px}
+.prof .pvs b{font-family:var(--font-title)}
+.prof .pv{position:relative;display:block;width:100%;aspect-ratio:16/9;border:0;padding:0;border-radius:12px;overflow:hidden;cursor:pointer;background:#000}
+.prof .pv img{width:100%;height:100%;object-fit:cover}
+.prof .pv .play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:54px;height:54px;border-radius:50%;background:rgba(0,0,0,.6);display:grid;place-items:center}
+.prof .pvf{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden}
+.prof .pvf iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.prof .btn{margin-top:22px}
+@media (max-width:700px){.prof{grid-template-columns:1fr;padding:18px;gap:16px}.prof .pp img{aspect-ratio:1/1}.modal.profm .box{max-height:90vh}}

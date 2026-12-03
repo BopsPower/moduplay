@@ -37,7 +37,7 @@ const inGroup = (c, g) => !g || c.majors.some(m => (GROUPS[g] || [g]).includes(m
 function coachStats(opts) {
   const list = COACHES.filter(c => inGroup(c, opts.group))
   const per = (GROUPS[opts.group] || []).length > 1 ? GROUPS[opts.group].map(m => `${m} ${list.filter(c => c.majors.includes(m)).length}`).join(' · ') : ''
-  return `<div class="visit"><div><span>${esc(opts.label ? opts.label + ' 코치' : '코치')}</span><b>${list.length}명</b>${per ? `<small>${per}</small>` : ''}</div><div><span>버클리음대 출신</span><b>${list.filter(BERKLEE).length}명</b><small>공개 프로필 기준</small></div><div><span>수업 방식</span><b>1:1 메인코칭</b><small>서브코칭 · 전공랩 · 앙상블</small></div><div><span>평가</span><b>월말·분기별 성장평가</b><small>뮤지션 레벨 1~10</small></div></div>`
+  return `<div class="visit"><div><span>${esc(opts.label ? opts.label + ' 코치' : '코치')}</span><b>${list.length}명</b>${per ? `<small>${per}</small>` : ''}</div><div><span>코치의 무대</span><b><a href="/performance-videos">공연 영상</a></b><small>지금도 연주하는 뮤지션</small></div><div><span>수업 방식</span><b>1:1 메인코칭</b><small>서브코칭 · 전공랩 · 앙상블</small></div><div><span>평가</span><b>월말·분기별 성장평가</b><small>뮤지션 레벨 1~10</small></div></div>`
 }
 function coachLd(g) {
   const list = COACHES.filter(c => inGroup(c, g))
@@ -57,7 +57,8 @@ function coachCards(opts) {
     const head = opts.detail ? (c.tag || '') : (c.tag || c.creds[0] || '')
     const more = opts.detail ? `<ul class="creds">${c.creds.slice(0, opts.max ? Number(opts.max) : 9).map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''
     const badge = BERKLEE(c) ? '<span class="bk">버클리음대</span>' : ''
-    return `<article class="coach" data-major="${esc(c.majors.join(' '))}" id="${c.id}"><div class="ph">${ph}${badge}</div><div class="tx"><span class="mj">${esc(role)}</span><h3>${esc(c.name)}</h3>${c.en ? `<span class="en">${esc(c.en)}</span>` : ''}${head ? `<p>${esc(head)}</p>` : ''}${more}</div></article>`
+    const card = esc(JSON.stringify({ n: c.name, e: c.en || '', m: role, t: c.tag || '', c: c.creds, p: src, v: c.videos || [] }))
+    return `<article class="coach" data-major="${esc(c.majors.join(' '))}" id="${c.id}" data-c="${card}" tabindex="0" role="button" aria-label="${esc(c.name)} 코치 프로필 보기"><div class="ph">${ph}${badge}</div><div class="tx"><span class="mj">${esc(role)}</span><h3>${esc(c.name)}</h3>${c.en ? `<span class="en">${esc(c.en)}</span>` : ''}${head ? `<p>${esc(head)}</p>` : ''}${more}</div></article>`
   }).join('')
 }
 function faces() {

@@ -32,7 +32,7 @@
   // 영상 크게 보기 (학원 영상 mp4 · 유튜브)
   var modal = $('#modal'), mbody = $('#modalBody')
   function openModal(html, port) { modal.classList.toggle('port', !!port); mbody.innerHTML = html; modal.hidden = false; $('#modalX').focus() }
-  function closeModal() { modal.hidden = true; mbody.innerHTML = ''; modal.classList.remove('galm') }
+  function closeModal() { modal.hidden = true; mbody.innerHTML = ''; modal.classList.remove('galm'); modal.classList.remove('profm') }
   if (modal) {
     $('#modalX').onclick = closeModal
     modal.addEventListener('click', function (e) { if (e.target === modal) closeModal() })
@@ -49,6 +49,22 @@
         var g = $('#gal')
         $$('.gnav', mbody).forEach(function (x) { x.onclick = function () { g.scrollBy({ left: (x.classList.contains('p') ? -1 : 1) * g.clientWidth, behavior: reduce ? 'auto' : 'smooth' }) } })
       }
+    })
+    // 코치 프로필 크게 보기 (사진·경력·영상)
+    var esc = function (x) { return String(x || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;') }
+    var openCoach = function (el) {
+      var c = JSON.parse(el.dataset.c)
+      var vids = (c.v || []).map(function (id) { return '<button type="button" class="pv" data-v="' + esc(id) + '" aria-label="' + esc(c.n) + ' 코치 영상 보기"><img src="https://i.ytimg.com/vi/' + esc(id) + '/hqdefault.jpg" alt="" loading="lazy"><span class="play" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="#fff"/></svg></span></button>' }).join('')
+      openModal('<div class="prof">' + (c.p ? '<div class="pp"><img src="' + esc(c.p) + '" alt="모두의음악 ' + esc(c.m) + ' 코치 ' + esc(c.n) + '"></div>' : '') +
+        '<div class="pt"><span class="mj">' + esc(c.m) + '</span><h3>' + esc(c.n) + '</h3>' + (c.e ? '<span class="en">' + esc(c.e) + '</span>' : '') + (c.t ? '<p class="tg">' + esc(c.t) + '</p>' : '') +
+        '<ul>' + c.c.map(function (x) { return '<li>' + esc(x) + '</li>' }).join('') + '</ul>' + (vids ? '<div class="pvs"><b>영상</b>' + vids + '</div>' : '') +
+        '<a class="btn or sm" href="/contact">이 코치와 상담하기</a></div></div>', false)
+      modal.classList.add('profm')
+      $$('.pv', mbody).forEach(function (b) { b.onclick = function () { b.outerHTML = '<div class="pvf"><iframe src="https://www.youtube-nocookie.com/embed/' + b.dataset.v + '?autoplay=1&rel=0" title="' + esc(c.n) + ' 코치 영상" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>' } })
+    }
+    $$('.coach[data-c]').forEach(function (el) {
+      el.addEventListener('click', function () { openCoach(el) })
+      el.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openCoach(el) } })
     })
     $$('[data-yt]').forEach(function (b) {
       b.onclick = function () { openModal('<iframe src="https://www.youtube-nocookie.com/embed/' + b.dataset.yt + '?autoplay=1&rel=0" title="영상" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe>', false) }
