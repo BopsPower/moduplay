@@ -48,6 +48,7 @@ function coachCards(opts) {
   let list = COACHES
   if (opts.major) list = list.filter(c => c.majors.includes(opts.major))
   if (opts.group) list = list.filter(c => inGroup(c, opts.group))
+  if (opts.featured) list = list.filter(c => c.featured).sort((a, b) => a.featured - b.featured) // 홈: 전공을 섞은 주요 코치
   if (opts.limit) list = list.slice(0, Number(opts.limit))
   return list.map(c => {
     const role = c.majors.join(' · ')
@@ -55,7 +56,7 @@ function coachCards(opts) {
     const src = c.photo ? `/img/coaches/${c.photo}` : (c.src && c.src[0]) || ''
     const ph = src ? `<img src="${src}" alt="모두의음악 ${esc(role)} 코치 ${esc(c.name)}" loading="lazy" width="420" height="525">` : `<span class="mono" aria-hidden="true">${esc(c.name.replace(/[^가-힣]/g, '').slice(-2))}</span>`
     const head = opts.detail ? (c.tag || '') : (c.tag || c.creds[0] || '')
-    const more = opts.detail ? `<ul class="creds">${c.creds.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''
+    const more = opts.detail ? `<ul class="creds">${c.creds.slice(0, opts.max ? Number(opts.max) : 9).map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''
     const badge = BERKLEE(c) ? '<span class="bk">버클리음대</span>' : ''
     return `<article class="coach" data-major="${esc(c.majors.join(' '))}" id="${c.id}"><div class="ph">${ph}${badge}</div><div class="tx"><span class="mj">${esc(role)}</span><h3>${esc(c.name)}</h3>${c.en ? `<span class="en">${esc(c.en)}</span>` : ''}${head ? `<p>${esc(head)}</p>` : ''}${more}</div></article>`
   }).join('')

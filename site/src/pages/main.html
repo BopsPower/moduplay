@@ -77,12 +77,10 @@
   <div class="wrap">
     <div class="chap-h"><span class="no">뮤지션 코치</span><h2 id="co-h">무대와 현장에서 온<br>뮤지션 코치</h2><p>버클리음대, 서울예대, 해외 명문대 출신. 대학 출강, 앨범·방송·콘서트 세션 경력의 코치들이 전공별로 가르칩니다. 교수 추천으로 임용하고, 평균 경력은 10년 이상입니다.</p>
       <div class="coach-count">{{count:coaches}}<small>명의 코치</small></div>
-      <div class="coach-more"><a class="btn ln sm" href="/134">보컬 코치</a><a class="btn ln sm" href="/133">기악 코치</a><a class="btn ln sm" href="/135">미디·작곡 코치</a></div></div>
+      <div class="coach-more"><a class="btn ln sm" href="/133">기악 코치</a><a class="btn ln sm" href="/134">보컬 코치</a><a class="btn ln sm" href="/135">미디·작곡 코치</a></div></div>
     <div>
-      <div class="coach-bar" role="group" aria-label="전공으로 거르기" data-coach-filter="#homeCoaches">
-        <button type="button" data-k="all" aria-pressed="true">전체</button><button type="button" data-k="보컬" aria-pressed="false">보컬</button><button type="button" data-k="피아노" aria-pressed="false">피아노</button><button type="button" data-k="기타" aria-pressed="false">기타</button><button type="button" data-k="드럼" aria-pressed="false">드럼</button><button type="button" data-k="베이스" aria-pressed="false">베이스</button><button type="button" data-k="미디" aria-pressed="false">미디·작곡</button>
-      </div>
-      <div class="coach-wall" id="homeCoaches"><!--@coaches limit=12--></div>
+      <div class="coach-wall" id="homeCoaches"><!--@coaches featured detail max=2--></div>
+      <p class="coach-note">기악·보컬·미디작곡 코치진 가운데 일부입니다. 전공별 코치는 왼쪽 단추에서 모두 볼 수 있어요.</p>
       <div class="faces-all" aria-label="모두의음악 코치 전체"><!--@faces--></div>
     </div>
   </div>

@@ -15,7 +15,8 @@
    "https://cdn.imweb.me/thumbnail/20240723/f72838bb198a9.jpg",
    "https://cdn.imweb.me/thumbnail/20250410/ec90df10a3466.jpg"
   ],
-  "photo": null
+  "photo": null,
+  "featured": 6
  },
  {
   "id": "c38",
@@ -34,7 +35,8 @@
    "https://cdn.imweb.me/thumbnail/20240723/7237a5fb1e4a4.png",
    "https://cdn.imweb.me/thumbnail/20250410/252ae685a8afe.png"
   ],
-  "photo": null
+  "photo": null,
+  "featured": 3
  },
  {
   "id": "c39",
@@ -70,7 +72,8 @@
    "https://cdn.imweb.me/thumbnail/20230820/7a599fc2aad25.png",
    "https://cdn.imweb.me/thumbnail/20250410/20a7e38ec8842.png"
   ],
-  "photo": null
+  "photo": null,
+  "featured": 12
  },
  {
   "id": "c41",
@@ -243,7 +246,8 @@
    "https://cdn.imweb.me/thumbnail/20250409/d1895155bf235.jpg",
    "https://cdn.imweb.me/thumbnail/20230712/39111a1a361a0.jpg"
   ],
-  "photo": null
+  "photo": null,
+  "featured": 2
  },
  {
   "id": "c02",
@@ -389,7 +393,8 @@
    "https://cdn.imweb.me/thumbnail/20250409/60c536ca40ec8.png",
    "https://cdn.imweb.me/thumbnail/20250128/18e0fa0b607f8.png"
   ],
-  "photo": null
+  "photo": null,
+  "featured": 9
  },
  {
   "id": "c10",
@@ -586,7 +591,8 @@
    "https://cdn.imweb.me/thumbnail/20250904/c4f169a858c45.png",
    "https://cdn.imweb.me/thumbnail/20250721/7459f9d637ba4.png"
   ],
-  "photo": null
+  "photo": null,
+  "featured": 8
  },
  {
   "id": "c20",
@@ -658,7 +664,8 @@
    "https://cdn.imweb.me/thumbnail/20250409/defece9280b4a.jpg",
    "https://cdn.imweb.me/thumbnail/20240219/213507ec3ef79.jpg"
   ],
-  "photo": null
+  "photo": null,
+  "featured": 11
  },
  {
   "id": "c24",
@@ -730,7 +737,8 @@
    "https://cdn.imweb.me/thumbnail/20250409/98ec0d7ff1351.png",
    "https://cdn.imweb.me/thumbnail/20230710/380891cfc3045.png"
   ],
-  "photo": null
+  "photo": null,
+  "featured": 7
  },
  {
   "id": "c28",
@@ -784,7 +792,8 @@
    "https://cdn.imweb.me/thumbnail/20250409/4dafb3149d2e6.png",
    "https://cdn.imweb.me/thumbnail/20230710/928f7ba1454a5.png"
   ],
-  "photo": null
+  "photo": null,
+  "featured": 1
  },
  {
   "id": "c31",
@@ -802,7 +811,8 @@
    "https://cdn.imweb.me/thumbnail/20250409/74ed9c942aee6.jpg",
    "https://cdn.imweb.me/thumbnail/20240723/8417d830237cc.jpg"
   ],
-  "photo": null
+  "photo": null,
+  "featured": 5
  },
  {
   "id": "c32",
@@ -910,7 +920,8 @@
    "https://cdn.imweb.me/thumbnail/20250401/87036dcaa8353.jpg",
    "https://cdn.imweb.me/thumbnail/20250410/b9f1ec7d58d5b.jpg"
   ],
-  "photo": null
+  "photo": null,
+  "featured": 4
  },
  {
   "id": "c51",
@@ -928,7 +939,8 @@
    "https://cdn.imweb.me/thumbnail/20230710/5f46d1ce4ea6e.png",
    "https://cdn.imweb.me/thumbnail/20250410/d0caf3bded288.png"
   ],
-  "photo": null
+  "photo": null,
+  "featured": 10
  },
  {
   "id": "c52",
