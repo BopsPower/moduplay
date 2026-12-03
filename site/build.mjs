@@ -16,7 +16,7 @@ export const NAV = [
   { key: 'intro', label: '학원소개', href: '/intro-01', items: [
     ['소개', '/intro-01'], ['비전과 스토리', '/intro-02'], ['원장소개', '/intro-03'], ['학원 시설', '/intro-04'], ['홍대뮤지션센터', '/hongdae'], ['광명뮤지션센터', '/gwangmyeong']] },
   { key: 'edu', label: '교육시스템', href: '/education-system', items: [
-    ['교육시스템', '/education-system'], ['입시프로그램', '/program'], ['유학프로그램', '/study-abroad']] },
+    ['교육시스템', '/education-system'], ['전공 안내', '/majors'], ['입시프로그램', '/program'], ['유학프로그램', '/study-abroad'], ['취미 클래스', '/hobby']] },
   { key: 'coach', label: '뮤지션코치', href: '/133', items: [
     ['기악', '/133'], ['보컬', '/134'], ['미디·작곡', '/135']] },
   { key: 'grow', label: '성장경험', href: '/student-success-videos', items: [
@@ -84,7 +84,7 @@ try {
     for (const c of v.coach_ids || []) (COACH_VIDS[c] = COACH_VIDS[c] || []).push(v.video_id)
     if (!sets[v.category]) continue
     if (v.category === 'success') { if (v.year && v.what && v.who) sets.success.push({ id: v.video_id, title: v.title || '', year: v.year, what: v.what, who: v.who }) }
-    else if (v.title) sets[v.category].push({ id: v.video_id, title: v.title })
+    else if (v.title) sets[v.category].push({ id: v.video_id, title: v.title, coach_ids: v.coach_ids || [] })
   }
   VIDS = sets
   VIDS_SRC = 'db'
@@ -93,11 +93,48 @@ try {
 const PLAY = '<span class="play" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="#fff"/></svg></span>'
 function videos(opts) {
   const list = (VIDS[opts.set] || []).slice(0, opts.limit ? Number(opts.limit) : undefined)
-  return `<!-- videos:${VIDS_SRC} -->` + list.map(v => {
+  return `<!-- videos:${VIDS_SRC} -->` + vcards(list)
+}
+function vcards(list) {
+  return list.map(v => {
     const name = v.what ? `${v.year} ${v.what} 합격 ${v.who}` : v.title
     const tx = v.what ? `<span class="y">${esc(v.year)}</span><b>${esc(v.what)}</b><small>${esc(v.who)}</small>` : `<b>${esc(v.title)}</b>`
     return `<button type="button" class="vc" data-yt="${esc(v.id)}"${v.year ? ` data-major="${esc(v.year)}"` : ''} aria-label="${esc(name)} 영상 재생"><span class="th"><img src="https://i.ytimg.com/vi/${esc(v.id)}/hqdefault.jpg" alt="" loading="lazy" width="480" height="360">${PLAY}</span><span class="tx">${tx}</span></button>`
   }).join('')
+}
+// 전공 안내: /majors (카드) + /majors/<slug> (전공마다 한 장) — 데이터 src/data/majors.json
+// 평가 영역·수업 짜임 문구는 입시프로그램(/program) 전공 탭과 같게 둠
+const MAJ = fs.existsSync(path.join(SRC, 'data', 'majors.json')) ? JSON.parse(read(path.join(SRC, 'data', 'majors.json'))) : { groups: {}, majors: [] }
+const CORE = '기보법 · 리듬 트레이닝 · 재즈 화성학 · 시창청음'
+const josa = (w, a, b) => { const c = w.charCodeAt(w.length - 1) - 0xAC00; return c >= 0 && c < 11172 && c % 28 ? a : b }
+function majorCards() {
+  return `<div class="mj-cards">${MAJ.majors.map(m => { const g = MAJ.groups[m.group]
+    return `<a class="mj-card" href="/majors/${m.slug}"><span class="k">${esc(g.label)} 전공군</span><h3>${esc(m.name)}</h3><p>${esc(m.card)}</p><span class="ar">${g.areas.map(a => esc(a[0])).join(' · ')}</span></a>` }).join('')}</div>`
+}
+function majorPage(m) {
+  const g = MAJ.groups[m.group], re = new RegExp(m.vid)
+  const coaches = COACHES.filter(c => c.majors.some(x => m.coach.includes(x)))
+  const ids = new Set(coaches.map(c => c.id))
+  const succ = (VIDS.success || []).filter(v => re.test(v.what || ''))
+  const perf = (VIDS.performance || []).filter(v => (v.coach_ids || []).some(id => ids.has(id))).slice(0, 3)
+  const meta = { path: `/majors/${m.slug}`, nav: 'edu', crumb: '/majors', crumbName: m.name, title: m.title, desc: m.desc, og: m.bg,
+    ld: { '@context': 'https://schema.org', '@type': 'Course', name: `${m.name} 전공 1:1 레슨`, description: m.desc, inLanguage: 'ko', provider: { '@type': 'EducationalOrganization', name: '모두의음악 버클리음대동문 실용음악학원', url: SITE + '/' } } }
+  const plan = [['메인코칭', g.main], ['서브코칭', g.sub.join(' · ')], ['코어뮤직', CORE], ['전공랩', '전공 단체 수업'], ['앙상블', '장르별·수준별'], ['특별 프로그램', '마스터클래스 · 방학특강']]
+  const coachSec = coaches.length
+    ? `<section class="chap" id="coaches" aria-labelledby="mj-c"><div class="wrap"><div class="chap-h"><span class="no">코치</span><h2 id="mj-c">${esc(m.name)}<br>코치 ${coaches.length}명</h2><p>사진을 누르면 코치의 경력과 영상을 크게 볼 수 있습니다. 어떤 코치와 맞을지는 상담에서 목표와 일정을 듣고 함께 정합니다.</p></div><div><div class="coach-wall">${coachCards({ major: m.coach[0], detail: true, max: '1' })}</div></div></div></section>`
+    : `<section class="chap" id="coaches" aria-labelledby="mj-c"><div class="wrap"><div class="chap-h"><span class="no">코치</span><h2 id="mj-c">${esc(m.name)}<br>코치</h2><p>보컬과 작곡, 두 분야의 코치가 함께 가르칩니다. 어떤 코치와 맞을지는 상담에서 목표와 일정을 듣고 함께 정합니다.</p></div><div class="mj-links">${(m.coachLinks || []).map(([t, h]) => `<a class="btn ln" href="${h}">${esc(t)} 보기</a>`).join('')}</div></div></section>`
+  const succSec = succ.length ? `<section class="chap stone" aria-labelledby="mj-s"><div class="wrap"><div class="chap-h"><span class="no">합격 영상</span><h2 id="mj-s">먼저 걸어간<br>${esc(m.name)} 학생들</h2><p>학생 이름은 가렸습니다.</p><div class="coach-more"><a class="btn ln sm" href="/student-success-videos">합격 영상 전체</a></div></div><div class="vcs">${vcards(succ.slice(0, 6))}</div></div></section>` : ''
+  const perfSec = perf.length ? `<section class="chap" aria-labelledby="mj-p"><div class="wrap"><div class="chap-h"><span class="no">코치의 무대</span><h2 id="mj-p">가르치는 사람이<br>먼저 무대에 섭니다</h2></div><div class="vcs">${vcards(perf)}</div></div></section>` : ''
+  const body = `<section class="phead"><div class="bg"><img src="${esc(m.bg)}" alt=""></div><div class="wrap"><p class="grp">전공 안내</p><h1>${esc(m.name)}</h1><p class="lead">${esc(m.lead)}</p><div class="acts"><a class="btn or" href="#apply">${esc(m.name)} 상담 신청</a><a class="btn wh" href="#coaches">코치 보기</a></div>{{crumbs}}</div></section>
+<section class="chap" aria-labelledby="mj-a"><div class="wrap"><div class="chap-h"><span class="no">평가 영역</span><h2 id="mj-a">무엇을<br>평가하나요</h2><p>${esc(m.point)}</p></div><div><p class="mj-cap">${esc(g.label)} 전공군 · 영역마다 2.5점, 합 10점</p><div class="mj-areas">${g.areas.map(([a, d]) => `<div><span class="pt">2.5</span><h3>${esc(a)}</h3><p>${esc(d)}</p></div>`).join('')}</div><p class="mj-more"><a href="/education-system">레이팅 시스템 자세히</a></p></div></div></section>
+<section class="chap stone" aria-labelledby="mj-l"><div class="wrap"><div class="chap-h"><span class="no">수업 짜임</span><h2 id="mj-l">1:1 레슨에<br>더해지는 수업</h2><p>메인코칭을 중심으로 서브코칭, 코어뮤직, 전공랩, 앙상블이 함께 돌아갑니다.</p></div><div><dl class="mj-plan">${plan.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl><p class="mj-cycle">월말 평가 → 분기별 평가 → 뮤지션 레벨 인증</p><p class="mj-reward">꾸준히 기준을 넘는 뮤지션에게는 ${g.rewards.map(esc).join(' · ')} 기회가 연결됩니다.</p></div></div></section>
+${coachSec}
+${succSec}
+${perfSec}
+<section class="chap${succSec ? '' : ' stone'}" aria-labelledby="mj-r"><div class="wrap"><div class="chap-h"><span class="no">가는 길</span><h2 id="mj-r">목표에 따라<br>길이 다릅니다</h2><p>같은 학교라도 전공마다 경쟁률이 크게 다릅니다. 레이팅으로 지금 위치를 재고 맞는 길을 고릅니다.</p></div><div class="cards three"><a class="card" href="/program"><h3>예고·대학 입시</h3><p>레이팅별 목표 학교와 준비 시기</p></a><a class="card" href="/study-abroad"><h3>해외 음대 유학</h3><p>버클리·MI·LIPA 등 해외 음대 준비</p></a><a class="card" href="/hobby"><h3>취미로 배우기</h3><p>취미·전문취미 과정</p></a></div></div></section>
+<section class="chap apply" id="apply" aria-labelledby="mj-ap"><div class="wrap"><div class="chap-h"><span class="no">시작하기</span><h2 id="mj-ap">${esc(m.name)},<br>지금 몇 레벨일까요?</h2><p>신청서의 희망 전공에 ${esc(m.name)}${josa(m.name, '을', '를')} 골라 두었습니다. 나머지만 적어 주세요.</p><ul class="gets"><li>4개 전공 영역 전체 진단</li><li>예고·대학·유학 입시 가능성 리포트</li><li>현재 실력 맞춤 커리큘럼 1차 제안</li><li>비용 0원, 등록 의무 없음</li></ul></div><!--@include apply-form--></div></section>
+<script>(function(){var s=document.getElementById('f-major');if(s)s.value=${JSON.stringify(m.form)}})()</script>`
+  return render(null, `<!--${JSON.stringify(meta)}-->\n${body}`)
 }
 function vyears(opts) {
   const ys = [...new Set((VIDS[opts.set] || []).map(v => v.year).filter(Boolean))]
@@ -128,6 +165,7 @@ function partials(html, depth = 0) {
   if (depth > 5) return html
   html = html.replace(/<!--@coaches([^>]*)-->/g, (_, a) => coachCards(Object.fromEntries([...a.matchAll(/(\w+)=?([^\s]*)/g)].map(m => [m[1], m[2] || true]))))
   html = html.replace(/<!--@faces-->/g, () => faces())
+  html = html.replace(/<!--@majorcards-->/g, () => majorCards())
   html = html.replace(/<!--@postmore([^>]*)-->/g, (_, a) => postMore(Object.fromEntries([...a.matchAll(/(\w+)=([^\s]*)/g)].map(m => [m[1], m[2]]))))
   html = html.replace(/<!--@posts([^>]*)-->/g, (_, a) => postCards(Object.fromEntries([...a.matchAll(/(\w+)=([^\s]*)/g)].map(m => [m[1], m[2]]))))
   html = html.replace(/<!--@videos([^>]*)-->/g, (_, a) => videos(Object.fromEntries([...a.matchAll(/(\w+)=([^\s]*)/g)].map(m => [m[1], m[2]]))))
@@ -152,7 +190,8 @@ function navHtml(active, mobile) {
 function crumbs(meta) {
   const g = NAV.find(x => x.key === meta.nav)
   if (!g || !g.items) return ''
-  return `<nav class="crumbs" aria-label="이 메뉴의 다른 페이지">${g.items.map(([t, h]) => `<a href="${h}"${h === meta.path ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav>`
+  const cur = meta.crumb || meta.path
+  return `<nav class="crumbs" aria-label="이 메뉴의 다른 페이지">${g.items.map(([t, h]) => `<a href="${h}"${h === cur ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav>`
 }
 
 function render(file, rawText) {
@@ -169,8 +208,9 @@ function render(file, rawText) {
   const g = NAV.find(x => x.key === meta.nav)
   if (g) {
     const it = [{ name: '홈', item: SITE + '/' }, { name: g.label, item: SITE + g.href }]
-    const mine = g.items && g.items.find(([, h]) => h === meta.path)
-    if (mine && meta.path !== g.href) it.push({ name: mine[0], item: SITE + meta.path })
+    const mine = g.items && g.items.find(([, h]) => h === (meta.crumb || meta.path))
+    if (mine && mine[1] !== g.href) it.push({ name: mine[0], item: SITE + mine[1] })
+    if (meta.crumb && meta.crumbName) it.push({ name: meta.crumbName, item: SITE + meta.path })
     lds.push({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: it.map((x, i) => ({ '@type': 'ListItem', position: i + 1, ...x })) })
   }
   const ldHtml = lds.map(x => `<script type="application/ld+json">${JSON.stringify(x).replace(/</g, '\\u003c')}</script>`).join('\n')
@@ -202,6 +242,8 @@ for (const name of fs.readdirSync(ROOT)) {
 // 2) 페이지 만들기
 const pagesDir = path.join(SRC, 'pages')
 const made = fs.existsSync(pagesDir) ? fs.readdirSync(pagesDir).filter(f => f.endsWith('.html')).sort().map(f => render(path.join(pagesDir, f))) : []
+// 2-1) 전공 안내 상세 (/majors/<slug>)
+made.push(...MAJ.majors.map(majorPage))
 // 3) 소식 글 페이지 (게시물마다 한 장)
 // 본문: 빈 줄로 문단을 나누고, 한 줄짜리 짧은 문단(끝이 문장이 아님)은 소제목(h2)으로
 function artText(t) {
