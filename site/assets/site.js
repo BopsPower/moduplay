@@ -118,7 +118,7 @@
       t.onclick = function () { pick(t) }
       t.onkeydown = function (e) { var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (d) { var n = tabs[(i + d + tabs.length) % tabs.length]; pick(n); n.focus() } }
     })
-    var h = location.hash.slice(1); var byHash = tabs.filter(function (t) { return t.id === 't-' + h })[0]
+    var h = location.hash.slice(1); var byHash = tabs.filter(function (t) { return t.id === h || t.id === 't-' + h })[0]
     pick(byHash || tabs.filter(function (t) { return t.getAttribute('aria-selected') === 'true' })[0] || tabs[0])
   })
 

@@ -32,9 +32,22 @@ const read = p => fs.readFileSync(p, 'utf8')
 
 // 코치 카드 (src/data/coaches.json)
 const COACHES = fs.existsSync(path.join(SRC, 'data', 'coaches.json')) ? JSON.parse(read(path.join(SRC, 'data', 'coaches.json'))) : []
+const GROUPS = { inst: ['피아노', '기타', '베이스', '드럼'], vocal: ['보컬'], midi: ['미디'] }
+const BERKLEE = c => c.creds.concat(c.tag || '').some(x => /버클리|Berklee/.test(x))
+const inGroup = (c, g) => !g || c.majors.some(m => (GROUPS[g] || [g]).includes(m))
+function coachStats(opts) {
+  const list = COACHES.filter(c => inGroup(c, opts.group))
+  const per = (GROUPS[opts.group] || []).length > 1 ? GROUPS[opts.group].map(m => `${m} ${list.filter(c => c.majors.includes(m)).length}`).join(' · ') : ''
+  return `<div class="visit"><div><span>${esc(opts.label ? opts.label + ' 코치' : '코치')}</span><b>${list.length}명</b>${per ? `<small>${per}</small>` : ''}</div><div><span>버클리음대 출신</span><b>${list.filter(BERKLEE).length}명</b><small>공개 프로필 기준</small></div><div><span>수업 방식</span><b>1:1 메인코칭</b><small>서브코칭 · 전공랩 · 앙상블</small></div><div><span>평가</span><b>월말·분기별 성장평가</b><small>뮤지션 레벨 1~10</small></div></div>`
+}
+function coachLd(g) {
+  const list = COACHES.filter(c => inGroup(c, g))
+  return { '@context': 'https://schema.org', '@type': 'ItemList', itemListElement: list.map((c, i) => ({ '@type': 'ListItem', position: i + 1, item: { '@type': 'Person', name: c.name, ...(c.en ? { alternateName: c.en } : {}), jobTitle: `모두의음악 ${c.majors.join('·')} 코치`, description: c.creds.join(' / '), worksFor: { '@type': 'EducationalOrganization', name: '모두의음악 실용음악학원', url: SITE + '/' } } })) }
+}
 function coachCards(opts) {
   let list = COACHES
   if (opts.major) list = list.filter(c => c.majors.includes(opts.major))
+  if (opts.group) list = list.filter(c => inGroup(c, opts.group))
   if (opts.limit) list = list.slice(0, Number(opts.limit))
   return list.map(c => {
     const role = c.majors.join(' · ')
@@ -43,7 +56,8 @@ function coachCards(opts) {
     const ph = src ? `<img src="${src}" alt="모두의음악 ${esc(role)} 코치 ${esc(c.name)}" loading="lazy" width="420" height="525">` : `<span class="mono" aria-hidden="true">${esc(c.name.replace(/[^가-힣]/g, '').slice(-2))}</span>`
     const head = c.tag || c.creds[0] || ''
     const more = opts.detail ? `<ul class="creds">${c.creds.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''
-    return `<article class="coach" data-major="${esc(c.majors.join(' '))}" id="${c.id}"><div class="ph">${ph}</div><div class="tx"><span class="mj">${esc(role)}</span><h3>${esc(c.name)}</h3>${c.en ? `<span class="en">${esc(c.en)}</span>` : ''}<p>${esc(head)}</p>${more}</div></article>`
+    const badge = BERKLEE(c) ? '<span class="bk">버클리음대</span>' : ''
+    return `<article class="coach" data-major="${esc(c.majors.join(' '))}" id="${c.id}"><div class="ph">${ph}${badge}</div><div class="tx"><span class="mj">${esc(role)}</span><h3>${esc(c.name)}</h3>${c.en ? `<span class="en">${esc(c.en)}</span>` : ''}<p>${esc(head)}</p>${more}</div></article>`
   }).join('')
 }
 function faces() {
@@ -62,6 +76,7 @@ function partials(html, depth = 0) {
   if (depth > 5) return html
   html = html.replace(/<!--@coaches([^>]*)-->/g, (_, a) => coachCards(Object.fromEntries([...a.matchAll(/(\w+)=?([^\s]*)/g)].map(m => [m[1], m[2] || true]))))
   html = html.replace(/<!--@faces-->/g, () => faces())
+  html = html.replace(/<!--@coachstats([^>]*)-->/g, (_, a) => coachStats(Object.fromEntries([...a.matchAll(/(\w+)=([^\s]*)/g)].map(m => [m[1], m[2]]))))
   html = html.replace(/<!--@rooms([^>]*)-->/g, (_, a) => rooms(Object.fromEntries([...a.matchAll(/(\w+)=([^\s]*)/g)].map(m => [m[1], m[2]]))))
   html = html.replace(/\{\{count:(\w+)\}\}/g, (_, k) => COUNT[k] ?? '')
   return html.replace(/<!--@include ([\w-]+)-->/g, (_, n) => partials(read(path.join(SRC, 'partials', n + '.html')), depth + 1))
@@ -94,6 +109,7 @@ function render(file) {
   const canonical = SITE + (meta.path === '/main' ? '/' : meta.path)
   // 구조화 데이터: 페이지가 준 것(meta.ld) + 메뉴 경로(BreadcrumbList) 자동
   const lds = [].concat(meta.ld || [])
+  if (meta.coachld) lds.push(coachLd(meta.coachld))
   const g = NAV.find(x => x.key === meta.nav)
   if (g) {
     const it = [{ name: '홈', item: SITE + '/' }, { name: g.label, item: SITE + g.href }]

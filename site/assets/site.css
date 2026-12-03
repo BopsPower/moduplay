@@ -576,3 +576,13 @@ body{background:#fff;color:var(--ink)}
 .qa[open] summary::after{content:'–'}
 .qa p{padding:0 0 22px;color:var(--muted);font-size:16px;max-width:720px}
 @media (min-width:701px){.abroadwall .vid{aspect-ratio:auto}}
+/* 코치 페이지 */
+.coach .ph{position:relative}
+.coach .bk{position:absolute;left:8px;top:8px;padding:3px 9px;border-radius:999px;background:rgba(20,17,15,.78);color:#fff;font-size:11.5px;font-weight:700}
+.coach .creds{list-style:none;padding:0;margin:10px 0 0;border-top:1px solid var(--line)}
+.coach .creds li{font-size:13px;color:var(--muted);padding:7px 0 0;line-height:1.45}
+.coach-wall.big{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+.coach-wall.big .coach h3{font-size:22px}
+.chap.roster .wrap{grid-template-columns:1fr;gap:26px}
+.chap.roster .chap-h{position:static;max-width:760px}
+.chap.roster{padding-top:72px}
