@@ -42,7 +42,7 @@ function coachStats(opts) {
 }
 function coachLd(g) {
   const list = COACHES.filter(c => inGroup(c, g))
-  return { '@context': 'https://schema.org', '@type': 'ItemList', itemListElement: list.map((c, i) => ({ '@type': 'ListItem', position: i + 1, item: { '@type': 'Person', name: c.name, ...(c.en ? { alternateName: c.en } : {}), jobTitle: `모두의음악 ${c.majors.join('·')} 코치`, description: c.creds.join(' / '), worksFor: { '@type': 'EducationalOrganization', name: '모두의음악 실용음악학원', url: SITE + '/' } } })) }
+  return { '@context': 'https://schema.org', '@type': 'ItemList', itemListElement: list.map((c, i) => ({ '@type': 'ListItem', position: i + 1, item: { '@type': 'Person', name: c.name, ...(c.en ? { alternateName: c.en } : {}), jobTitle: `모두의음악 ${c.majors.join('·')} 코치`, description: c.creds.join(' / '), worksFor: { '@type': 'EducationalOrganization', name: '모두의음악 버클리음대동문 실용음악학원', url: SITE + '/' } } })) }
 }
 function coachCards(opts) {
   let list = COACHES
@@ -194,7 +194,7 @@ function artText(t) {
 const ART = POSTS.map(p => {
   const desc = (p.text || p.title).replace(/\s+/g, ' ').slice(0, 140)
   const meta = { path: `/${p.b}/${p.id}`, nav: 'news', title: `${p.title} | ${BOARDS[p.b]} · 모두의음악`, desc, og: p.imgs[0] || '', ogabs: !!p.imgs[0],
-    ld: { '@context': 'https://schema.org', '@type': 'Article', headline: p.title.slice(0, 110), datePublished: p.date, ...(p.imgs[0] ? { image: p.imgs.slice(0, 3) } : {}), publisher: { '@type': 'EducationalOrganization', name: '모두의음악 실용음악학원', url: SITE + '/' }, mainEntityOfPage: SITE + `/${p.b}/${p.id}` } }
+    ld: { '@context': 'https://schema.org', '@type': 'Article', headline: p.title.slice(0, 110), datePublished: p.date, ...(p.imgs[0] ? { image: p.imgs.slice(0, 3) } : {}), publisher: { '@type': 'EducationalOrganization', name: '모두의음악 버클리음대동문 실용음악학원', url: SITE + '/' }, mainEntityOfPage: SITE + `/${p.b}/${p.id}` } }
   const body = `<section class="phead"><div class="wrap"><p class="grp">${esc(BOARDS[p.b])}</p><h1 class="art-h">${esc(p.title)}</h1><p class="lead">${ymd(p.date)}</p>{{crumbs}}</div></section>
 <article class="chap art"><div class="wrap"><div class="art-body">${artText(p.text)}${p.imgs.map(u => `<img src="${esc(u)}" alt="${esc(p.title)}" loading="lazy">`).join('')}${(p.yts || []).map(id => `<div class="art-yt"><iframe src="https://www.youtube-nocookie.com/embed/${esc(id)}" title="${esc(p.title)} 영상" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`).join('')}</div><p class="art-back"><a class="btn ln sm" href="/${p.b}">${esc(BOARDS[p.b])} 목록</a> <a class="btn or sm" href="/contact">무료 레이팅 테스트 신청</a></p></div></article>`
   return render(null, `<!--${JSON.stringify(meta)}-->\n${body}`)
