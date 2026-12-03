@@ -23,7 +23,6 @@ export const NAV = [
     ['합격생 영상', '/student-success-videos'], ['공연 영상', '/performance-videos'], ['앙상블 영상', '/ensemble-videos'], ['오픈마이크', '/open-mic-videos']] },
   { key: 'news', label: '소식', href: '/news-01', items: [
     ['MODA 소식', '/news-01'], ['공연 소식', '/news-02'], ['이모저모', '/news-03']] },
-  { key: 'tuition', label: '교습비', href: '/tuition' },
 ]
 const MINE = [['모두온라인', 'https://modu-music.liveklass.com/', '/moduonline'], ['모두플레이', 'https://play.modu-music.com/', '/moduplay']]
 
