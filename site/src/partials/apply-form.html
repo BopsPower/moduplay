@@ -1,14 +1,28 @@
 <div class="form-wrap">
   <div class="formcard">
-    <h3>레이팅 테스트 신청</h3>
-    <form class="form" data-demo>
-      <div class="row"><div><label for="f-name">학생 이름</label><input id="f-name" name="name" autocomplete="name" required></div>
+    <h3>레이팅 테스트 · 상담 신청</h3>
+    <form class="form" data-apply data-demo>
+      <div class="row"><div><label for="f-name">학생 이름</label><input id="f-name" name="name" autocomplete="name" required maxlength="40"></div>
         <div><label for="f-grade">학년</label><select id="f-grade" name="grade" required><option value="">고르기</option><option>초등학생</option><option>중1</option><option>중2</option><option>중3</option><option>고1</option><option>고2</option><option>고3</option><option>졸업·성인</option></select></div></div>
       <div class="row"><div><label for="f-major">희망 전공</label><select id="f-major" name="major" required><option value="">고르기</option><option>보컬</option><option>피아노</option><option>기타</option><option>베이스</option><option>드럼</option><option>작곡·미디</option><option>싱어송라이터</option><option>아직 모르겠어요</option></select></div>
-        <div><label for="f-campus">희망 캠퍼스</label><select id="f-campus" name="campus" required><option value="">고르기</option><option>홍대뮤지션센터</option><option>광명뮤지션센터</option><option>어디든 괜찮아요</option></select></div></div>
-      <div><label for="f-tel">연락처</label><input id="f-tel" name="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000" required></div>
-      <div class="agree"><label><input type="checkbox" id="f-agree" name="agree" required> 개인정보 수집·이용에 동의합니다 (필수)</label><details><summary>자세히 보기</summary>수집 항목, 이용 목적, 보유 기간은 지금 사이트의 동의 문구를 그대로 옮겨 넣습니다.</details></div>
-      <button class="btn submit" type="submit">레이팅 테스트 신청하기</button>
+        <div><label for="f-goal">목적</label><select id="f-goal" name="goal" required><option value="">고르기</option><option>예고 입시</option><option>대학 입시</option><option>해외 유학</option><option>취미</option></select></div></div>
+      <div class="row"><div><label for="f-campus">희망 캠퍼스</label><select id="f-campus" name="campus" required><option value="">고르기</option><option>홍대뮤지션센터</option><option>광명뮤지션센터</option><option>어디든 괜찮아요</option></select></div>
+        <div><label for="f-tel">연락처</label><input id="f-tel" name="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000" required maxlength="20"></div></div>
+      <details class="more"><summary>궁금한 점 남기기 (선택)</summary><label for="f-msg" class="sr">궁금한 점</label><textarea id="f-msg" name="message" rows="3" maxlength="1000" placeholder="상담 때 함께 이야기하고 싶은 내용을 적어 주세요."></textarea></details>
+      <input type="text" name="website" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
+      <div class="agree"><label><input type="checkbox" id="f-agree" name="agree" required> 개인정보 수집·이용에 동의합니다 (필수)</label>
+        <details><summary>자세히 보기</summary>
+          <div class="consent">
+            <p>모두의음악 실용음악학원(이하 '학원')은 수강 상담 신청 처리를 위해 아래와 같이 개인정보를 수집·이용합니다. 내용을 확인하신 후 동의해 주시기 바랍니다.</p>
+            <p><b>1. 수집·이용 목적</b><br>- 수강 상담 신청 접수 및 상담 진행<br>- 상담 일정 안내 및 결과 회신을 위한 연락(전화·문자·카카오톡)</p>
+            <p><b>2. 수집 항목</b><br>- 필수: 학생 이름, 학년, 연락처, 희망 전공, 상담 목적, 희망 캠퍼스<br>- 선택: 궁금한 점(직접 적은 내용)</p>
+            <p><b>3. 보유 및 이용 기간</b><br>- 수집일로부터 1년까지 보유하며, 기간 경과 후 지체 없이 파기합니다.<br>- 단, 관계 법령에 따라 보존이 필요한 경우 해당 기간 동안 보관합니다.<br>- 정보주체가 삭제를 요청한 경우 지체 없이 파기합니다.</p>
+            <p><b>4. 동의를 거부할 권리 및 불이익</b><br>귀하는 개인정보 수집·이용에 대한 동의를 거부할 권리가 있습니다. 다만, 필수 항목의 수집에 동의하지 않을 경우 상담 신청 접수 및 안내가 제한될 수 있습니다.</p>
+            <p><b>5. 만 14세 미만 아동의 경우</b><br>만 14세 미만 아동의 개인정보 수집에는 법정대리인의 동의가 필요합니다. 법정대리인(보호자)께서 내용을 확인하신 후 신청해 주시기 바랍니다.</p>
+            <p><b>6. 개인정보 보호책임자</b><br>- 성명: 정장민 / 직위: 원장<br>- 전화: 02-2685-7888<br>- 이메일: contact@modu-music.com</p>
+          </div>
+        </details></div>
+      <button class="btn submit" type="submit">신청하기</button>
       <p class="msg" role="status"></p>
     </form>
   </div>
