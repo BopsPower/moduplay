@@ -1,0 +1,3 @@
+# 테스트 기간: 검색엔진 수집 막음. www.modu-music.com으로 바꿀 때 이 파일을 실제 사이트용으로 교체
+User-agent: *
+Disallow: /
