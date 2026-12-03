@@ -1,5 +1,5 @@
 // 성과 카드 그리기: 인스타 스토리 크기(1080×1920) PNG
-// 글자는 캔버스에 직접 (주아 글꼴), 캐릭터는 SVG를 그림으로 얹음
+// 글자는 캔버스에 직접 (제목 글꼴 ModuTitle = 페이퍼로지 ExtraBold, styles.css에서 불러옴), 캐릭터는 SVG를 그림으로 얹음
 export type CardInput =
   | { kind: 'week'; range: string; seconds: number; days: number[]; streak: number; badges: number }
   | { kind: 'ladder'; start: number; goal: number; steps: number[]; title: string }
@@ -10,19 +10,12 @@ export type Who = { name: string | null; tag: string }
 export const HASHTAG = '#모두의음악버클리음대동문실용음악학원'
 const W = 1080, H = 1920
 const INK = '#1d1a17', LIME = '#c6f432', PINK = '#ff4fa3'
-const F = (px: number) => `${px}px Jua, 'Noto Sans KR', sans-serif`
+const F = (px: number) => `800 ${px}px ModuTitle, 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif`
 
 let fontReady: Promise<unknown> | null = null
 export function loadCardFont() {
   if (!fontReady) {
-    if (!document.querySelector('link[data-jua]')) {
-      const l = document.createElement('link')
-      l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Jua&display=swap'; l.dataset.jua = '1'
-      document.head.appendChild(l)
-    }
-    fontReady = new Promise(r => setTimeout(r, 50))
-      .then(() => document.fonts.load(F(60), '모두의음악 연습 0123'))
-      .catch(() => null)
+    fontReady = document.fonts.load(F(60), '모두의음악 연습 0123').catch(() => null)
   }
   return fontReady
 }

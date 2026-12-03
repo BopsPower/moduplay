@@ -1,8 +1,12 @@
 /* 모두의음악 본 사이트(www.modu-music.com) 톤에 맞춤: 주황 포인트, 진한 헤더, 각진 버튼 */
 @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap');
+/* 글꼴 (원장님 2026-12-04): 제목·숫자·로고 글자 = 페이퍼로지 Bold·ExtraBold('ModuTitle'), 나머지 = 에스코어 드림 보통·중간·굵게.
+   못 불러오면 Noto Sans KR → 기기 기본(애플 산돌고딕 등). 둘 다 눈누 무료 상업용 글꼴 */
+@font-face { font-family: 'ModuTitle'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-7Bold.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+@font-face { font-family: 'ModuTitle'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-8ExtraBold.woff2') format('woff2'); font-weight: 800; font-display: swap; }
 @font-face { font-family: 'S-CoreDream'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_six@1.2/S-CoreDream-4Regular.woff') format('woff'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'S-CoreDream'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_six@1.2/S-CoreDream-5Medium.woff') format('woff'); font-weight: 500; font-display: swap; }
 @font-face { font-family: 'S-CoreDream'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_six@1.2/S-CoreDream-6Bold.woff') format('woff'); font-weight: 700; font-display: swap; }
-@font-face { font-family: 'BMDOHYEON'; src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_one@1.0/BMDOHYEON.woff') format('woff'); font-weight: 400; font-display: swap; }
 
 :root {
   --accent: #f3791f;
@@ -16,11 +20,13 @@
   --card: #ffffff;
   --dark: #1a1a1a;
   --kakao: #fee500;
+  --font-title: 'ModuTitle', 'S-CoreDream', 'Noto Sans KR', 'Apple SD Gothic Neo', system-ui, sans-serif;
+  --font-body: 'S-CoreDream', 'Noto Sans KR', 'Apple SD Gothic Neo', system-ui, sans-serif;
 }
 * { box-sizing: border-box; }
 html, body, #root { margin: 0; min-height: 100%; }
 body {
-  font-family: 'S-CoreDream', 'Noto Sans KR', system-ui, sans-serif;
+  font-family: var(--font-body);
   color: var(--ink);
   background: var(--bg);
   -webkit-font-smoothing: antialiased;
@@ -28,15 +34,15 @@ body {
 a { color: inherit; text-decoration: none; }
 button, input, select { font-family: inherit; font-size: 14px; }
 button { cursor: pointer; }
-h1, h2, .display { font-family: 'BMDOHYEON', 'S-CoreDream', sans-serif; font-weight: 400; letter-spacing: -0.01em; }
+h1, h2, .display { font-family: var(--font-title); font-weight: 800; letter-spacing: -0.01em; }
 
 .wrap { max-width: 1440px; margin: 0 auto; padding: 0 clamp(16px, 3vw, 40px); width: 100%; }
 
 header.top { background: var(--dark); color: #fff; }
 header.top .wrap { height: 64px; display: flex; align-items: center; gap: 16px; }
 .brand { display: flex; align-items: center; gap: 10px; color: #fff; }
-.brand .mark { width: 36px; height: 36px; background: var(--accent); color: #fff; display: flex; align-items: center; justify-content: center; font-family: 'BMDOHYEON', sans-serif; font-size: 18px; }
-.brand .name { font-family: 'BMDOHYEON', sans-serif; font-size: 20px; white-space: nowrap; }
+.brand .mark { width: 36px; height: 36px; background: var(--accent); color: #fff; display: flex; align-items: center; justify-content: center; font-family: var(--font-title); font-weight: 800; font-size: 18px; }
+.brand .name { font-family: var(--font-title); font-weight: 800; font-size: 20px; white-space: nowrap; }
 .brand .sub { font-size: 12px; color: #bdbdbd; white-space: nowrap; }
 header.top nav { display: flex; gap: 2px; margin-left: 16px; }
 header.top nav a { padding: 8px 12px; font-size: 14px; color: #d4d4d4; border-bottom: 2px solid transparent; white-space: nowrap; }
@@ -63,7 +69,7 @@ h1.title { margin: 0; font-size: 28px; }
 .hero .big { width: 56px; height: 56px; background: var(--accent); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 26px; }
 .hero .body { flex: 1 1 320px; min-width: 0; }
 .hero .k { margin: 0 0 4px; font-size: 13px; color: var(--accent); font-weight: 700; }
-.hero .t { margin: 0; font-size: 22px; font-family: 'BMDOHYEON', sans-serif; }
+.hero .t { margin: 0; font-size: 22px; font-family: var(--font-title); font-weight: 800; }
 .hero .s { margin: 6px 0 0; font-size: 14px; color: #d4d4d4; line-height: 1.6; }
 
 .chips { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
@@ -144,7 +150,7 @@ table.list tr:last-child td { border-bottom: none; }
 .drop { border: 2px dashed #d1d5db; padding: 32px; text-align: center; color: var(--muted); background: var(--card); }
 .drop.over { border-color: var(--accent); background: var(--accent-soft); }
 .stat { padding: 16px 20px; }
-.stat .n { font-family: 'BMDOHYEON', sans-serif; font-size: 28px; color: var(--ink); }
+.stat .n { font-family: var(--font-title); font-weight: 700; font-size: 28px; color: var(--ink); }
 .stat .l { font-size: 13px; color: var(--muted); }
 .wk { display: flex; gap: 4px; align-items: flex-end; height: 28px; }
 .wk span { width: 10px; background: var(--accent); display: block; }

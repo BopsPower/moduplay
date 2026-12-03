@@ -199,7 +199,7 @@ export function strokePen(ctx: CanvasRenderingContext2D, m: Pen, W: number, H: n
 export function drawText(ctx: CanvasRenderingContext2D, m: Txt, W: number, H: number) {
   ctx.save()
   ctx.fillStyle = m.c
-  ctx.font = `700 ${Math.max(9, m.s * W)}px Pretendard, -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif`
+  ctx.font = `700 ${Math.max(9, m.s * W)}px 'S-CoreDream', 'Noto Sans KR', 'Apple SD Gothic Neo', sans-serif`
   ctx.textBaseline = 'top'
   m.v.split('\n').forEach((line, i) => ctx.fillText(line, m.x * W, m.y * H + i * m.s * W * 1.2))
   ctx.restore()
