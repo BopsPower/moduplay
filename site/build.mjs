@@ -187,4 +187,9 @@ const ART = POSTS.map(p => {
 <article class="chap art"><div class="wrap"><div class="art-body">${p.text ? p.text.split('\n').map(t => `<p>${esc(t)}</p>`).join('') : ''}${p.imgs.map(u => `<img src="${esc(u)}" alt="${esc(p.title)}" loading="lazy">`).join('')}${(p.yts || []).map(id => `<div class="art-yt"><iframe src="https://www.youtube-nocookie.com/embed/${esc(id)}" title="${esc(p.title)} 영상" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`).join('')}</div><p class="art-back"><a class="btn ln sm" href="/${p.b}">${esc(BOARDS[p.b])} 목록</a> <a class="btn or sm" href="/contact">무료 레이팅 테스트 신청</a></p></div></article>`
   return render(null, `<!--${JSON.stringify(meta)}-->\n${body}`)
 })
+// 4) sitemap.xml (실제 주소 기준. 테스트 중에는 robots.txt 가 전부 막고 있음)
+const today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10) // 한국 날짜
+const urls = made.map(x => ({ loc: SITE + (x.path === '/main' ? '/' : x.path), lastmod: today }))
+  .concat(POSTS.map(p => ({ loc: `${SITE}/${p.b}/${p.id}`, lastmod: (p.date || today).slice(0, 10) })))
+fs.writeFileSync(path.join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `  <url><loc>${u.loc}</loc><lastmod>${u.lastmod}</lastmod></url>`).join('\n')}\n</urlset>\n`)
 console.log('페이지', made.length + '개:', made.map(x => x.path).join(' '), '/ 소식 글', ART.length + '개')
