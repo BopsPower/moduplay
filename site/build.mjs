@@ -38,7 +38,9 @@ function coachCards(opts) {
   if (opts.limit) list = list.slice(0, Number(opts.limit))
   return list.map(c => {
     const role = c.majors.join(' · ')
-    const ph = c.photo ? `<img src="/img/coaches/${c.photo}" alt="모두의음악 ${esc(role)} 코치 ${esc(c.name)}" loading="lazy" width="420" height="525">` : `<span class="mono" aria-hidden="true">${esc(c.name.replace(/[^가-힣]/g, '').slice(-2))}</span>`
+    // 사진: 내려받은 것(img/coaches) 먼저, 없으면 지금 사이트 사진 주소(임시)
+    const src = c.photo ? `/img/coaches/${c.photo}` : (c.src && c.src[0]) || ''
+    const ph = src ? `<img src="${src}" alt="모두의음악 ${esc(role)} 코치 ${esc(c.name)}" loading="lazy" width="420" height="525">` : `<span class="mono" aria-hidden="true">${esc(c.name.replace(/[^가-힣]/g, '').slice(-2))}</span>`
     const head = c.tag || c.creds[0] || ''
     const more = opts.detail ? `<ul class="creds">${c.creds.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''
     return `<article class="coach" data-major="${esc(c.majors.join(' '))}" id="${c.id}"><div class="ph">${ph}</div><div class="tx"><span class="mj">${esc(role)}</span><h3>${esc(c.name)}</h3>${c.en ? `<span class="en">${esc(c.en)}</span>` : ''}<p>${esc(head)}</p>${more}</div></article>`
@@ -82,12 +84,22 @@ function render(file) {
   let body = partials(raw.slice(m[0].length))
   let html = partials(read(path.join(SRC, 'layout.html')))
   const canonical = SITE + (meta.path === '/main' ? '/' : meta.path)
+  // 구조화 데이터: 페이지가 준 것(meta.ld) + 메뉴 경로(BreadcrumbList) 자동
+  const lds = [].concat(meta.ld || [])
+  const g = NAV.find(x => x.key === meta.nav)
+  if (g) {
+    const it = [{ name: '홈', item: SITE + '/' }, { name: g.label, item: SITE + g.href }]
+    const mine = g.items && g.items.find(([, h]) => h === meta.path)
+    if (mine && meta.path !== g.href) it.push({ name: mine[0], item: SITE + meta.path })
+    lds.push({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: it.map((x, i) => ({ '@type': 'ListItem', position: i + 1, ...x })) })
+  }
+  const ldHtml = lds.map(x => `<script type="application/ld+json">${JSON.stringify(x).replace(/</g, '\\u003c')}</script>`).join('\n')
   const map = {
     title: esc(meta.title), desc: esc(meta.desc || ''), canonical, path: meta.path,
     ogimage: meta.og ? SITE + meta.og : SITE + '/img/og.jpg',
     bodyclass: meta.bodyclass || '', nav: navHtml(meta.nav), mnav: navHtml(meta.nav, true),
     mine: MINE.map(([t, h]) => `<a href="${h}">${t}</a>`).join(''),
-    head: meta.head || '', crumbs: crumbs(meta),
+    head: (meta.head || '') + ldHtml, crumbs: crumbs(meta),
   }
   // 본문 안의 {{crumbs}} 같은 자리도 먼저 채움 (본문을 틀에 넣은 뒤에는 다시 안 훑음)
   map.body = body.replace(/\{\{(\w+)\}\}/g, (all, k) => (k in map ? map[k] : all))
