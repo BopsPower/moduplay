@@ -164,6 +164,7 @@ function render(file, rawText) {
   const out = meta.path === '/' ? 'index.html' : meta.path.replace(/^\//, '') + '.html'
   fs.mkdirSync(path.dirname(path.join(OUT, out)), { recursive: true })
   fs.writeFileSync(path.join(OUT, out), html)
+  if (meta.path === '/main') fs.writeFileSync(path.join(OUT, 'index.html'), html) // 홈은 / 와 /main 둘 다 (canonical은 /)
   return { out, path: meta.path }
 }
 
