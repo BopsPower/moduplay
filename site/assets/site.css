@@ -586,3 +586,4 @@ body{background:#fff;color:var(--ink)}
 .chap.roster .wrap{grid-template-columns:1fr;gap:26px}
 .chap.roster .chap-h{position:static;max-width:760px}
 .chap.roster{padding-top:72px}
+.coach .ph img{object-position:50% 100%}
