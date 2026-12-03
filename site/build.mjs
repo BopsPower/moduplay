@@ -61,7 +61,7 @@ function coachCards(opts) {
   }).join('')
 }
 function faces() {
-  return COACHES.map(c => c.photo ? `<a href="/${{'보컬':'134','미디':'135'}[c.majors[0]] || '133'}#${c.id}" title="${esc(c.name)} · ${esc(c.majors.join(' · '))}"><img src="/img/coaches/${c.photo}" alt="${esc(c.name)} 코치" loading="lazy" width="80" height="80"></a>` : '').join('')
+  return COACHES.map(c => { const src = c.photo ? `/img/coaches/${c.photo}` : (c.src && c.src[0]) || ''; return src ? `<a href="/${{'보컬':'134','미디':'135'}[c.majors[0]] || '133'}#${c.id}" title="${esc(c.name)} · ${esc(c.majors.join(' · '))}"><img src="${src}" alt="${esc(c.name)} 코치" loading="lazy" width="80" height="80"></a>` : '' }).join('')
 }
 const COUNT = { coaches: COACHES.length }
 
