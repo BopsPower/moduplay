@@ -1,11 +1,11 @@
 // 학원 사이트(www.modu-music.com) 상담 신청 받기 → site_inquiries 저장 → 담당자 메일 알림 (원장님 2026-12-04)
 // - 방문자 누구나 부름(로그인 없음). 그래서 여기서 직접 검사함: 허용한 사이트 주소에서만, 칸마다 형식·길이 확인, 숨은 칸(website) 채우면 무시
 // - 같은 번호 10분 3번 제한과 1년 지난 신청 삭제는 DB 트리거가 함
-// - 메일: Gmail(465, SSL)로 gotogma1234@gmail.com · contact@modu-music.com 에 보냄
+// - 메일: Gmail(465, SSL, nodemailer — denomailer는 한글 제목이 깨져서 바꿈)로 gotogma1234@gmail.com · contact@modu-music.com 에 보냄
 //   비밀 값(원장님이 Supabase › Edge Functions › Secrets 에 직접 넣음): GMAIL_APP_PASSWORD (+ 필요하면 GMAIL_USER)
 //   비밀 값이 없거나 메일이 실패해도 신청은 저장됨(관리자 화면 /admin/inquiries 에서 보임)
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4'
-import { SMTPClient } from 'https://deno.land/x/denomailer@1.6.0/mod.ts'
+import nodemailer from 'npm:nodemailer@6.9.16'
 
 const ORIGINS = ['https://www.modu-music.com', 'https://modu-music.com', 'https://modu-site-nu.vercel.app']
 const okOrigin = (o: string) => ORIGINS.includes(o) || /^https:\/\/modu-site-[a-z0-9-]+\.vercel\.app$/.test(o)
@@ -83,9 +83,8 @@ Deno.serve(async req => {
       '이 메일에는 개인정보가 들어 있어요. 상담 연락 말고는 쓰지 말아 주세요.',
     ].filter(l => l !== undefined).join('\n')
     try {
-      const smtp = new SMTPClient({ connection: { hostname: 'smtp.gmail.com', port: 465, tls: true, auth: { username: user, password: pass } } })
-      await smtp.send({ from: `Modu Music Website <${user}>`, to: TO, subject: `[상담 신청] ${campus} · ${major} · ${goal} · ${grade} ${masked}`, content: text })
-      await smtp.close()
+      const smtp = nodemailer.createTransport({ host: 'smtp.gmail.com', port: 465, secure: true, auth: { user, pass } })
+      await smtp.sendMail({ from: { name: '모두의음악 홈페이지', address: user }, to: TO, subject: `[상담 신청] ${campus} · ${major} · ${goal} · ${grade} ${masked}`, text })
       mailed = true
     } catch (e) {
       console.error('mail', String((e as Error)?.message ?? e))
