@@ -56,6 +56,42 @@
       "source": "/news",
       "destination": "/news-01",
       "permanent": true
+    },
+    {
+      "source": "/news-01",
+      "has": [
+        {
+          "type": "query",
+          "key": "idx",
+          "value": "(?<idx>\\d+)"
+        }
+      ],
+      "destination": "/news-01/:idx",
+      "permanent": true
+    },
+    {
+      "source": "/news-02",
+      "has": [
+        {
+          "type": "query",
+          "key": "idx",
+          "value": "(?<idx>\\d+)"
+        }
+      ],
+      "destination": "/news-02/:idx",
+      "permanent": true
+    },
+    {
+      "source": "/news-03",
+      "has": [
+        {
+          "type": "query",
+          "key": "idx",
+          "value": "(?<idx>\\d+)"
+        }
+      ],
+      "destination": "/news-03/:idx",
+      "permanent": true
     }
   ]
 }

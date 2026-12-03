@@ -122,6 +122,11 @@
     pick(byHash || tabs.filter(function (t) { return t.getAttribute('aria-selected') === 'true' })[0] || tabs[0])
   })
 
+  // 더 보기 (소식 목록)
+  $$('[data-showmore]').forEach(function (b) {
+    b.onclick = function () { var l = $(b.dataset.showmore), more = $$('[data-more][hidden]', l); more.slice(0, 24).forEach(function (x) { x.hidden = false }); var left = more.length - 24; if (left > 0) b.textContent = '더 보기 (' + left + '개 더)'; else b.parentNode.remove() }
+  })
+
   // 코치 거르기 (전공 단추)
   $$('[data-coach-filter]').forEach(function (bar) {
     var list = $(bar.dataset.coachFilter)
@@ -133,15 +138,31 @@
     })
   })
 
-  // 신청서 (아직 보내지 않음 — DB 연결 전)
-  $$('form[data-demo]').forEach(function (f) {
+  // 신청서 → 학원 DB(site_inquiries). data-demo 가 붙어 있으면 보내지 않고 안내만
+  var SB_URL = 'https://stnyjclifmcbxeorcoje.supabase.co', SB_KEY = 'sb_publishable_hmkC7AtX0mpLovYJZbRkxA_C7ZQDZXm'
+  $$('form[data-apply]').forEach(function (f) {
     f.noValidate = true
+    var btn = $('button[type=submit]', f), msg = $('.msg', f), busy = false
+    var v = function (n) { var el = f.querySelector('[name="' + n + '"]'); return el ? el.value.trim() : '' }
     f.onsubmit = function (e) {
       e.preventDefault()
-      var msg = $('.msg', f)
+      if (busy) return
       var miss = $$('[required]', f).filter(function (x) { return x.type === 'checkbox' ? !x.checked : !x.value.trim() })
       if (miss.length) { msg.textContent = '빈 칸이 있어요: ' + miss.map(function (x) { return x.type === 'checkbox' ? '개인정보 동의' : $('label[for="' + x.id + '"]', f).textContent }).join(', '); miss[0].focus(); return }
-      msg.textContent = '테스트 주소라 아직 보내지지 않아요. 학원 DB 연결 뒤에는 바로 저장되고 담당자에게 알림이 갑니다.'
+      var tel = v('tel').replace(/[^0-9]/g, '')
+      if (!/^0\d{8,10}$/.test(tel)) { msg.textContent = '연락처를 다시 확인해 주세요. (예: 010-1234-5678)'; f.querySelector('[name=tel]').focus(); return }
+      if (f.hasAttribute('data-demo')) { msg.textContent = '테스트 주소라 아직 보내지지 않아요. 학원 DB 연결 뒤에는 바로 저장되고 담당자에게 알림이 갑니다.'; return }
+      if (v('website')) { done(); return }
+      busy = true; btn.disabled = true; msg.textContent = '보내는 중이에요…'
+      var row = { name: v('name'), grade: v('grade'), major: v('major'), goal: v('goal'), campus: v('campus'), tel: tel.replace(/^(\d{3})(\d{3,4})(\d{4})$/, '$1-$2-$3'), message: v('message') || null, agreed: true, page: location.pathname }
+      fetch(SB_URL + '/rest/v1/site_inquiries', { method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify(row) })
+        .then(function (r) { if (!r.ok) return r.text().then(function (t) { throw new Error(t) }); done() })
+        .catch(function (err) { busy = false; btn.disabled = false; msg.textContent = /잠시 뒤/.test(String(err)) ? '같은 번호로 여러 번 신청되었어요. 잠시 뒤에 다시 해 주세요.' : '보내지 못했어요. 전화(홍대 02-6954-1988 · 광명 02-2685-7888)나 카카오톡으로 알려 주세요.' })
+    }
+    function done() {
+      f.reset(); busy = false; btn.disabled = false
+      msg.textContent = '신청이 접수됐어요. 담당자가 확인하고 연락드릴게요.'
+      try { if (window.gtag) gtag('event', 'generate_lead', { form: 'rating_test' }); if (window.dataLayer) dataLayer.push({ event: 'apply_submit' }) } catch (x) {}
     }
   })
 })()

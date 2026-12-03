@@ -81,6 +81,19 @@ function vyears(opts) {
   return `<div class="coach-bar" role="group" aria-label="연도로 거르기" data-coach-filter="${esc(opts.target)}"><button type="button" data-k="all" aria-pressed="true">전체</button>${ys.map(y => `<button type="button" data-k="${y}" aria-pressed="false">${y}</button>`).join('')}</div>`
 }
 
+// 소식 게시물 (src/data/posts.json) — 목록 카드 + 글마다 /news-0N/<번호> 페이지
+const POSTS = fs.existsSync(path.join(SRC, 'data', 'posts.json')) ? JSON.parse(read(path.join(SRC, 'data', 'posts.json'))) : []
+const BOARDS = { 'news-01': 'MODA 소식', 'news-02': '공연 소식', 'news-03': '이모저모' }
+const ymd = d => (d || '').slice(0, 10).replace(/-/g, '.')
+function postCards(opts) {
+  const list = POSTS.filter(p => p.b === opts.board)
+  return list.map((p, i) => `<a class="pc${p.notice ? ' notice' : ''}" href="/${p.b}/${p.id}"${i >= 24 ? ' data-more hidden' : ''}><span class="th">${p.imgs[0] ? `<img src="${esc(p.imgs[0])}" alt="" loading="lazy">` : ''}</span><span class="tx">${p.notice ? '<span class="nt">공지</span>' : ''}<b>${esc(p.title)}</b><small>${ymd(p.date)}</small></span></a>`).join('')
+}
+function postMore(opts) {
+  const n = POSTS.filter(p => p.b === opts.board).length
+  return n > 24 ? `<p class="morewrap"><button type="button" class="btn ln" data-showmore="${esc(opts.target)}">더 보기 (${n - 24}개 더)</button></p>` : ''
+}
+
 // 시설 사진 (src/data/facilities.json) — 방마다 대표 사진 한 장, 누르면 그 방 사진 모두
 const FAC = fs.existsSync(path.join(SRC, 'data', 'facilities.json')) ? JSON.parse(read(path.join(SRC, 'data', 'facilities.json'))) : {}
 function rooms(opts) {
@@ -92,6 +105,8 @@ function partials(html, depth = 0) {
   if (depth > 5) return html
   html = html.replace(/<!--@coaches([^>]*)-->/g, (_, a) => coachCards(Object.fromEntries([...a.matchAll(/(\w+)=?([^\s]*)/g)].map(m => [m[1], m[2] || true]))))
   html = html.replace(/<!--@faces-->/g, () => faces())
+  html = html.replace(/<!--@postmore([^>]*)-->/g, (_, a) => postMore(Object.fromEntries([...a.matchAll(/(\w+)=([^\s]*)/g)].map(m => [m[1], m[2]]))))
+  html = html.replace(/<!--@posts([^>]*)-->/g, (_, a) => postCards(Object.fromEntries([...a.matchAll(/(\w+)=([^\s]*)/g)].map(m => [m[1], m[2]]))))
   html = html.replace(/<!--@videos([^>]*)-->/g, (_, a) => videos(Object.fromEntries([...a.matchAll(/(\w+)=([^\s]*)/g)].map(m => [m[1], m[2]]))))
   html = html.replace(/<!--@vyears([^>]*)-->/g, (_, a) => vyears(Object.fromEntries([...a.matchAll(/(\w+)=([^\s]*)/g)].map(m => [m[1], m[2]]))))
   html = html.replace(/<!--@coachstats([^>]*)-->/g, (_, a) => coachStats(Object.fromEntries([...a.matchAll(/(\w+)=([^\s]*)/g)].map(m => [m[1], m[2]]))))
@@ -117,8 +132,8 @@ function crumbs(meta) {
   return `<nav class="crumbs" aria-label="이 메뉴의 다른 페이지">${g.items.map(([t, h]) => `<a href="${h}"${h === meta.path ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav>`
 }
 
-function render(file) {
-  const raw = read(file)
+function render(file, rawText) {
+  const raw = rawText ?? read(file)
   const m = raw.match(/^<!--(\{[\s\S]*?\})-->\s*/)
   if (!m) throw new Error('맨 위 설정(<!--{...}-->)이 없음: ' + file)
   const meta = JSON.parse(m[1])
@@ -138,7 +153,7 @@ function render(file) {
   const ldHtml = lds.map(x => `<script type="application/ld+json">${JSON.stringify(x).replace(/</g, '\\u003c')}</script>`).join('\n')
   const map = {
     title: esc(meta.title), desc: esc(meta.desc || ''), canonical, path: meta.path,
-    ogimage: meta.og ? SITE + meta.og : SITE + '/img/og.jpg',
+    ogimage: meta.og ? (meta.ogabs ? meta.og : SITE + meta.og) : SITE + '/img/og.jpg',
     bodyclass: meta.bodyclass || '', nav: navHtml(meta.nav), mnav: navHtml(meta.nav, true),
     mine: MINE.map(([t, h]) => `<a href="${h}">${t}</a>`).join(''),
     head: (meta.head || '') + ldHtml, crumbs: crumbs(meta),
@@ -163,4 +178,13 @@ for (const name of fs.readdirSync(ROOT)) {
 // 2) 페이지 만들기
 const pagesDir = path.join(SRC, 'pages')
 const made = fs.existsSync(pagesDir) ? fs.readdirSync(pagesDir).filter(f => f.endsWith('.html')).sort().map(f => render(path.join(pagesDir, f))) : []
-console.log('페이지', made.length + '개:', made.map(x => x.path).join(' '))
+// 3) 소식 글 페이지 (게시물마다 한 장)
+const ART = POSTS.map(p => {
+  const desc = (p.text || p.title).replace(/\s+/g, ' ').slice(0, 140)
+  const meta = { path: `/${p.b}/${p.id}`, nav: 'news', title: `${p.title} | ${BOARDS[p.b]} · 모두의음악`, desc, og: p.imgs[0] || '', ogabs: !!p.imgs[0],
+    ld: { '@context': 'https://schema.org', '@type': 'Article', headline: p.title.slice(0, 110), datePublished: p.date, ...(p.imgs[0] ? { image: p.imgs.slice(0, 3) } : {}), publisher: { '@type': 'EducationalOrganization', name: '모두의음악 실용음악학원', url: SITE + '/' }, mainEntityOfPage: SITE + `/${p.b}/${p.id}` } }
+  const body = `<section class="phead"><div class="wrap"><p class="grp">${esc(BOARDS[p.b])}</p><h1 class="art-h">${esc(p.title)}</h1><p class="lead">${ymd(p.date)}</p>{{crumbs}}</div></section>
+<article class="chap art"><div class="wrap"><div class="art-body">${p.text ? p.text.split('\n').map(t => `<p>${esc(t)}</p>`).join('') : ''}${p.imgs.map(u => `<img src="${esc(u)}" alt="${esc(p.title)}" loading="lazy">`).join('')}${(p.yts || []).map(id => `<div class="art-yt"><iframe src="https://www.youtube-nocookie.com/embed/${esc(id)}" title="${esc(p.title)} 영상" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`).join('')}</div><p class="art-back"><a class="btn ln sm" href="/${p.b}">${esc(BOARDS[p.b])} 목록</a> <a class="btn or sm" href="/contact">무료 레이팅 테스트 신청</a></p></div></article>`
+  return render(null, `<!--${JSON.stringify(meta)}-->\n${body}`)
+})
+console.log('페이지', made.length + '개:', made.map(x => x.path).join(' '), '/ 소식 글', ART.length + '개')
