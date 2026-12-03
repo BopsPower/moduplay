@@ -32,13 +32,23 @@
   // 영상 크게 보기 (학원 영상 mp4 · 유튜브)
   var modal = $('#modal'), mbody = $('#modalBody')
   function openModal(html, port) { modal.classList.toggle('port', !!port); mbody.innerHTML = html; modal.hidden = false; $('#modalX').focus() }
-  function closeModal() { modal.hidden = true; mbody.innerHTML = '' }
+  function closeModal() { modal.hidden = true; mbody.innerHTML = ''; modal.classList.remove('galm') }
   if (modal) {
     $('#modalX').onclick = closeModal
     modal.addEventListener('click', function (e) { if (e.target === modal) closeModal() })
-    addEventListener('keydown', function (e) { if (e.key === 'Escape' && !modal.hidden) closeModal() })
+    addEventListener('keydown', function (e) { if (modal.hidden) return; if (e.key === 'Escape') closeModal(); var g = $('#gal'); if (g && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) g.scrollBy({ left: (e.key === 'ArrowLeft' ? -1 : 1) * g.clientWidth }) })
     $$('[data-film]').forEach(function (b) {
       b.onclick = function () { var p = phone(); openModal('<video src="/video/film-' + (p ? 'tall' : 'wide') + '.mp4" controls autoplay playsinline style="position:absolute;inset:0;width:100%;height:100%;background:#000"></video>', p) }
+    })
+    // 시설 사진 모아 보기
+    $$('[data-gallery]').forEach(function (b) {
+      b.onclick = function () {
+        var list = JSON.parse(b.dataset.gallery)
+        openModal('<div class="gal" id="gal">' + list.map(function (u, i) { return '<figure><img src="' + u + '" alt="' + b.dataset.title + ' 사진 ' + (i + 1) + '"' + (i > 1 ? ' loading="lazy"' : '') + '><figcaption>' + b.dataset.title + ' · ' + (i + 1) + '/' + list.length + '</figcaption></figure>' }).join('') + '</div>' + (list.length > 1 ? '<button type="button" class="gnav p" aria-label="이전 사진">‹</button><button type="button" class="gnav n" aria-label="다음 사진">›</button>' : ''), false)
+        modal.classList.add('galm')
+        var g = $('#gal')
+        $$('.gnav', mbody).forEach(function (x) { x.onclick = function () { g.scrollBy({ left: (x.classList.contains('p') ? -1 : 1) * g.clientWidth, behavior: reduce ? 'auto' : 'smooth' }) } })
+      }
     })
     $$('[data-yt]').forEach(function (b) {
       b.onclick = function () { openModal('<iframe src="https://www.youtube-nocookie.com/embed/' + b.dataset.yt + '?autoplay=1&rel=0" title="영상" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe>', false) }

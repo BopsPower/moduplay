@@ -51,10 +51,18 @@ function faces() {
 }
 const COUNT = { coaches: COACHES.length }
 
+// 시설 사진 (src/data/facilities.json) — 방마다 대표 사진 한 장, 누르면 그 방 사진 모두
+const FAC = fs.existsSync(path.join(SRC, 'data', 'facilities.json')) ? JSON.parse(read(path.join(SRC, 'data', 'facilities.json'))) : {}
+function rooms(opts) {
+  const c = FAC[opts.campus]; if (!c) return ''
+  return c.rooms.map(r => `<button type="button" class="room" data-gallery='${esc(JSON.stringify(r.imgs))}' data-title="${esc(c.name + ' ' + r.name)}"><img src="${r.imgs[0]}" alt="모두의음악 ${esc(c.name)} ${esc(r.name)}" loading="lazy"><span class="nm">${esc(r.name)}</span>${r.imgs.length > 1 ? `<span class="n">사진 ${r.imgs.length}장</span>` : ''}</button>`).join('')
+}
+
 function partials(html, depth = 0) {
   if (depth > 5) return html
   html = html.replace(/<!--@coaches([^>]*)-->/g, (_, a) => coachCards(Object.fromEntries([...a.matchAll(/(\w+)=?([^\s]*)/g)].map(m => [m[1], m[2] || true]))))
   html = html.replace(/<!--@faces-->/g, () => faces())
+  html = html.replace(/<!--@rooms([^>]*)-->/g, (_, a) => rooms(Object.fromEntries([...a.matchAll(/(\w+)=([^\s]*)/g)].map(m => [m[1], m[2]]))))
   html = html.replace(/\{\{count:(\w+)\}\}/g, (_, k) => COUNT[k] ?? '')
   return html.replace(/<!--@include ([\w-]+)-->/g, (_, n) => partials(read(path.join(SRC, 'partials', n + '.html')), depth + 1))
 }

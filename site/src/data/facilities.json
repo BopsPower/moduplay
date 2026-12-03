@@ -1,0 +1,238 @@
+{
+ "gm": {
+  "name": "광명뮤지션센터",
+  "rooms": [
+   {
+    "name": "콘서트홀",
+    "imgs": [
+     "https://cdn.imweb.me/thumbnail/20250627/9dbf3da47d450.jpg",
+     "https://cdn.imweb.me/thumbnail/20250627/5cfc5010ac553.jpg",
+     "https://cdn.imweb.me/thumbnail/20250627/3c11e9e7b1264.jpg",
+     "https://cdn.imweb.me/thumbnail/20250627/4cafe2e8711e8.jpg",
+     "https://cdn.imweb.me/thumbnail/20250627/1e984c846e25c.jpg",
+     "https://cdn.imweb.me/thumbnail/20250627/115aabd492e0d.jpg",
+     "https://cdn.imweb.me/thumbnail/20250627/182476e9db341.jpg",
+     "https://cdn.imweb.me/thumbnail/20250627/3e322c322daeb.jpg",
+     "https://cdn.imweb.me/thumbnail/20250627/dfc1297eda750.jpg",
+     "https://cdn.imweb.me/thumbnail/20250627/923da8f4df0b6.jpg",
+     "https://cdn.imweb.me/thumbnail/20250627/b15f9051c3b40.jpg",
+     "https://cdn.imweb.me/thumbnail/20250627/7173e8695b657.jpg"
+    ]
+   },
+   {
+    "name": "레슨실",
+    "imgs": [
+     "https://cdn.imweb.me/thumbnail/20250627/24a9615b650e4.jpg",
+     "https://cdn.imweb.me/thumbnail/20250627/e5060faa0b349.jpg",
+     "https://cdn.imweb.me/thumbnail/20250627/26407079fb81a.jpg",
+     "https://cdn.imweb.me/thumbnail/20250627/7345781359780.jpg",
+     "https://cdn.imweb.me/thumbnail/20250627/2342bd582704c.jpg",
+     "https://cdn.imweb.me/thumbnail/20250627/a8810755e3eaf.jpg",
+     "https://cdn.imweb.me/thumbnail/20250627/1e4f4ea9b092c.jpg",
+     "https://cdn.imweb.me/thumbnail/20250627/ac01a98f91c72.jpg"
+    ]
+   },
+   {
+    "name": "원장실 및 레코딩룸",
+    "imgs": [
+     "https://cdn.imweb.me/thumbnail/20250627/e15bdb7afefc0.jpg",
+     "https://cdn.imweb.me/thumbnail/20250627/b5beb1a3ce707.jpg",
+     "https://cdn.imweb.me/thumbnail/20250627/752191172d8fc.jpg",
+     "https://cdn.imweb.me/thumbnail/20250627/11274f3d0d840.jpg",
+     "https://cdn.imweb.me/thumbnail/20250627/bfdd73bb28f68.jpg",
+     "https://cdn.imweb.me/thumbnail/20250627/b4db2c8de8460.jpg",
+     "https://cdn.imweb.me/thumbnail/20250627/5c89c5d419865.jpg",
+     "https://cdn.imweb.me/thumbnail/20250627/fef5f7611ac5d.jpg",
+     "https://cdn.imweb.me/thumbnail/20250627/6cb1283f4308a.jpg",
+     "https://cdn.imweb.me/thumbnail/20250627/35f09354006b4.jpg",
+     "https://cdn.imweb.me/thumbnail/20250627/5ddc4a4f38569.jpg",
+     "https://cdn.imweb.me/thumbnail/20250627/ffe24cb557c8e.jpg",
+     "https://cdn.imweb.me/thumbnail/20250627/4b4dd63892edc.jpg",
+     "https://cdn.imweb.me/thumbnail/20250627/208f934145e75.jpg",
+     "https://cdn.imweb.me/thumbnail/20250627/dab5c7f3a70c2.jpg",
+     "https://cdn.imweb.me/thumbnail/20250627/e0458198f6ae3.jpg",
+     "https://cdn.imweb.me/thumbnail/20250627/b65d51f105126.jpg",
+     "https://cdn.imweb.me/thumbnail/20250627/8e7d080ff6951.jpg",
+     "https://cdn.imweb.me/thumbnail/20250627/2991bbf5f46e5.jpg"
+    ]
+   },
+   {
+    "name": "미디실",
+    "imgs": [
+     "https://cdn.imweb.me/thumbnail/20250627/66991885aedb9.jpg",
+     "https://cdn.imweb.me/thumbnail/20250627/4ccb032b2883c.jpg"
+    ]
+   },
+   {
+    "name": "드럼레슨실",
+    "imgs": [
+     "https://cdn.imweb.me/thumbnail/20250627/c939b41df6eda.jpg",
+     "https://cdn.imweb.me/thumbnail/20250627/a8887ee4e2872.jpg",
+     "https://cdn.imweb.me/thumbnail/20250627/ca6895f515ff4.jpg"
+    ]
+   },
+   {
+    "name": "드럼연습실",
+    "imgs": [
+     "https://cdn.imweb.me/thumbnail/20250627/15d4ac4beaa07.jpg",
+     "https://cdn.imweb.me/thumbnail/20250627/0d34f5f681afd.jpg"
+    ]
+   },
+   {
+    "name": "연습실",
+    "imgs": [
+     "https://cdn.imweb.me/thumbnail/20250627/a83602443a3f4.jpg",
+     "https://cdn.imweb.me/thumbnail/20250627/c3fbb4cc38ffb.jpg"
+    ]
+   },
+   {
+    "name": "앙상블실",
+    "imgs": [
+     "https://cdn.imweb.me/thumbnail/20250627/b295409bf3e62.jpg"
+    ]
+   },
+   {
+    "name": "루프탑 휴게공간",
+    "imgs": [
+     "https://cdn.imweb.me/thumbnail/20250627/ff71074190c60.jpg"
+    ]
+   },
+   {
+    "name": "입구",
+    "imgs": [
+     "https://cdn.imweb.me/thumbnail/20250627/44ff1afd44299.jpg",
+     "https://cdn.imweb.me/thumbnail/20250627/0ea0932b29847.jpg"
+    ]
+   },
+   {
+    "name": "카운터",
+    "imgs": [
+     "https://cdn.imweb.me/thumbnail/20250627/e10748a8aa8d1.jpg",
+     "https://cdn.imweb.me/thumbnail/20250627/61b0df44c0bf0.jpg"
+    ]
+   },
+   {
+    "name": "복도",
+    "imgs": [
+     "https://cdn.imweb.me/thumbnail/20250627/97bfc89b67387.jpg",
+     "https://cdn.imweb.me/thumbnail/20250627/8fad8658498fc.jpg",
+     "https://cdn.imweb.me/thumbnail/20250627/e7e74fbcdd41d.jpg",
+     "https://cdn.imweb.me/thumbnail/20250627/bdde6caf5d586.jpg",
+     "https://cdn.imweb.me/thumbnail/20250627/3c8f2f9f098a8.jpg",
+     "https://cdn.imweb.me/thumbnail/20250627/2c2012c03fc84.jpg"
+    ]
+   },
+   {
+    "name": "매거진랙",
+    "imgs": [
+     "https://cdn.imweb.me/thumbnail/20250627/3e150fa5c4f2e.jpg"
+    ]
+   }
+  ]
+ },
+ "hd": {
+  "name": "홍대뮤지션센터",
+  "rooms": [
+   {
+    "name": "컨트롤룸",
+    "imgs": [
+     "https://cdn.imweb.me/thumbnail/20250627/eb3570ecbb78a.jpg",
+     "https://cdn.imweb.me/thumbnail/20250627/c5e2e40adbf18.jpg",
+     "https://cdn.imweb.me/thumbnail/20250627/a7e999f9374bb.jpg",
+     "https://cdn.imweb.me/thumbnail/20250627/1545792aefeff.jpg",
+     "https://cdn.imweb.me/thumbnail/20250627/69e8882834692.jpg",
+     "https://cdn.imweb.me/thumbnail/20250627/360181ceb1649.jpg",
+     "https://cdn.imweb.me/thumbnail/20250627/132efba6bbd4e.jpg"
+    ]
+   },
+   {
+    "name": "앙상블실",
+    "imgs": [
+     "https://cdn.imweb.me/thumbnail/20250627/5f55bf7a2e5c4.jpg",
+     "https://cdn.imweb.me/thumbnail/20250627/cf9a42a2f4745.jpg",
+     "https://cdn.imweb.me/thumbnail/20250627/bb007096bfcba.jpg",
+     "https://cdn.imweb.me/thumbnail/20250627/237c29955e80a.jpg",
+     "https://cdn.imweb.me/thumbnail/20250627/722c589cd44b8.jpg",
+     "https://cdn.imweb.me/thumbnail/20250627/e97ba52d29673.jpg",
+     "https://cdn.imweb.me/thumbnail/20250627/71083081d488d.jpg",
+     "https://cdn.imweb.me/thumbnail/20250627/73a85e1f11874.jpg",
+     "https://cdn.imweb.me/thumbnail/20250627/6f1956780de8f.jpg",
+     "https://cdn.imweb.me/thumbnail/20250627/d534a7f3d85c4.jpg",
+     "https://cdn.imweb.me/thumbnail/20250627/ed2d26a3d018c.jpg",
+     "https://cdn.imweb.me/thumbnail/20250627/e0ae134a96fac.jpg",
+     "https://cdn.imweb.me/thumbnail/20250627/13f8bfb4b7ec5.jpg",
+     "https://cdn.imweb.me/thumbnail/20250627/7d9c9eaa8824a.jpg",
+     "https://cdn.imweb.me/thumbnail/20250627/b617424429a5e.jpg",
+     "https://cdn.imweb.me/thumbnail/20250627/3f0f8d23e1d58.jpg",
+     "https://cdn.imweb.me/thumbnail/20250627/48be9438bc836.jpg"
+    ]
+   },
+   {
+    "name": "레슨실",
+    "imgs": [
+     "https://cdn.imweb.me/thumbnail/20250627/9b9e0a05c0520.jpg",
+     "https://cdn.imweb.me/thumbnail/20250627/f74568c3a01f9.jpg",
+     "https://cdn.imweb.me/thumbnail/20250627/20cdbd5fc59fb.jpg",
+     "https://cdn.imweb.me/thumbnail/20250627/b84a9b02f69e5.jpg"
+    ]
+   },
+   {
+    "name": "연습실",
+    "imgs": [
+     "https://cdn.imweb.me/thumbnail/20250627/a26e026f50408.jpg",
+     "https://cdn.imweb.me/thumbnail/20250627/8057945670771.jpg",
+     "https://cdn.imweb.me/thumbnail/20250627/7699a18bba004.jpg",
+     "https://cdn.imweb.me/thumbnail/20250627/5aed1363e6cea.jpg"
+    ]
+   },
+   {
+    "name": "드럼실",
+    "imgs": [
+     "https://cdn.imweb.me/thumbnail/20250627/ffc812b5ec5c6.jpg",
+     "https://cdn.imweb.me/thumbnail/20250627/bc228e0d77281.jpg",
+     "https://cdn.imweb.me/thumbnail/20250627/d8a751796fae9.jpg",
+     "https://cdn.imweb.me/thumbnail/20250627/83770ae6fe4f2.jpg"
+    ]
+   },
+   {
+    "name": "휴게실",
+    "imgs": [
+     "https://cdn.imweb.me/thumbnail/20250627/bbcb07f402b58.jpg",
+     "https://cdn.imweb.me/thumbnail/20250627/5079498dae058.jpg"
+    ]
+   },
+   {
+    "name": "라운지·복도",
+    "imgs": [
+     "https://cdn.imweb.me/thumbnail/20250627/c975d8c40f205.jpg",
+     "https://cdn.imweb.me/thumbnail/20250627/cce3b67a087ee.jpg",
+     "https://cdn.imweb.me/thumbnail/20250627/da8b8287e3320.jpg",
+     "https://cdn.imweb.me/thumbnail/20250627/41f4befa15fd7.jpg",
+     "https://cdn.imweb.me/thumbnail/20250627/deb6c63fadedf.jpg",
+     "https://cdn.imweb.me/thumbnail/20250627/fffb03541be4b.jpg",
+     "https://cdn.imweb.me/thumbnail/20250627/ddba3287b609b.jpg"
+    ]
+   },
+   {
+    "name": "입구",
+    "imgs": [
+     "https://cdn.imweb.me/thumbnail/20250627/1caf7f834152c.jpg",
+     "https://cdn.imweb.me/thumbnail/20250627/09cfe5478ce6f.jpg"
+    ]
+   },
+   {
+    "name": "매거진랙",
+    "imgs": [
+     "https://cdn.imweb.me/thumbnail/20250627/9a876a7d123d8.jpg",
+     "https://cdn.imweb.me/thumbnail/20250627/52cdd791ab559.jpg"
+    ]
+   },
+   {
+    "name": "원장실",
+    "imgs": [
+     "https://cdn.imweb.me/thumbnail/20250627/5d4c7e604b5ca.jpg"
+    ]
+   }
+  ]
+ }
+}
