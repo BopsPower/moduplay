@@ -30,6 +30,7 @@ p{margin:0}
 /* 테스트 주소 안내 띠 */
 .testnote{position:relative;z-index:60;background:#111;color:#fff;font-size:12.5px;text-align:center;padding:6px 12px;line-height:1.5}
 .testnote a{color:#ffc79c}
+@media (max-width:600px){.testnote .long{display:none}}
 
 /* 휴대폰 아래 연락 막대 (얇게, 화면을 덜 가리게) */
 .mbar{display:none}
@@ -64,6 +65,8 @@ p{margin:0}
 .hscroll{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:4px}
 .hscroll::-webkit-scrollbar{display:none}
 .hscroll > *{scroll-snap-align:start;flex:none}
+/* 가로 줄 시작을 본문 왼쪽 선에 맞춤 (넓은 화면) */
+.hscroll.bleed{padding-left:max(var(--gutter),calc((100vw - var(--max))/2 + var(--gutter)));padding-right:var(--gutter);scroll-padding-left:max(var(--gutter),calc((100vw - var(--max))/2 + var(--gutter)))}
 
 /* 신청서 공통 */
 .form{display:grid;gap:14px}
