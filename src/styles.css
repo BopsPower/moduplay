@@ -1772,3 +1772,8 @@ html.focus-on .pin-aside { top: 70px; }
 .beat-lv .bl.lv0.hit .bl-bar { background: rgba(243,121,31,.25); border-color: var(--accent); }
 .lv-presets { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
 @media (max-width: 380px) { .beat-lv .bl { width: 36px; height: 78px; } }
+
+/* 관리자 › 사이트 영상 (/admin/site-videos) */
+.sv-card { padding: 14px; display: grid; grid-template-columns: minmax(0, 220px) 1fr; gap: 14px; }
+.sv-succ { display: grid; grid-template-columns: 90px 1fr 170px; gap: 6px; }
+@media (max-width: 640px) { .sv-card { grid-template-columns: 1fr; } .sv-succ { grid-template-columns: 1fr; } }

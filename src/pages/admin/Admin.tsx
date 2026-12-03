@@ -61,7 +61,7 @@ export default function Admin() {
   return (
     <Shell teacher>
       <div>
-        <p className="muted" style={{ margin: '0 0 4px', fontSize: 14 }}>관리자 화면 · {BRAND.academyShort} · <Link to="/admin/inquiries" style={{ color: 'var(--accent-deep)' }}>학원 사이트 상담 신청 ›</Link></p>
+        <p className="muted" style={{ margin: '0 0 4px', fontSize: 14 }}>관리자 화면 · {BRAND.academyShort} · <Link to="/admin/inquiries" style={{ color: 'var(--accent-deep)' }}>학원 사이트 상담 신청 ›</Link> · <Link to="/admin/site-videos" style={{ color: 'var(--accent-deep)' }}>사이트 영상 ›</Link></p>
         <h1 className="title">회원 관리</h1>
       </div>
 
