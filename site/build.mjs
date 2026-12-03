@@ -179,12 +179,23 @@ for (const name of fs.readdirSync(ROOT)) {
 const pagesDir = path.join(SRC, 'pages')
 const made = fs.existsSync(pagesDir) ? fs.readdirSync(pagesDir).filter(f => f.endsWith('.html')).sort().map(f => render(path.join(pagesDir, f))) : []
 // 3) 소식 글 페이지 (게시물마다 한 장)
+// 본문: 빈 줄로 문단을 나누고, 한 줄짜리 짧은 문단(끝이 문장이 아님)은 소제목(h2)으로
+function artText(t) {
+  if (!t) return ''
+  return t.split(/\n{2,}/).map(b => {
+    const lines = b.split('\n').map(x => x.trim()).filter(Boolean)
+    if (!lines.length) return ''
+    const one = lines.length === 1 ? lines[0] : ''
+    if (one && one.length <= 48 && !/[.!?。~)」"”]$|(니다|어요|해요|세요|에요|죠)$/.test(one) && !/\d{2,4}-\d{3,4}-\d{4}/.test(one)) return `<h2>${esc(one)}</h2>`
+    return `<p>${lines.map(esc).join('<br>')}</p>`
+  }).join('')
+}
 const ART = POSTS.map(p => {
   const desc = (p.text || p.title).replace(/\s+/g, ' ').slice(0, 140)
   const meta = { path: `/${p.b}/${p.id}`, nav: 'news', title: `${p.title} | ${BOARDS[p.b]} · 모두의음악`, desc, og: p.imgs[0] || '', ogabs: !!p.imgs[0],
     ld: { '@context': 'https://schema.org', '@type': 'Article', headline: p.title.slice(0, 110), datePublished: p.date, ...(p.imgs[0] ? { image: p.imgs.slice(0, 3) } : {}), publisher: { '@type': 'EducationalOrganization', name: '모두의음악 실용음악학원', url: SITE + '/' }, mainEntityOfPage: SITE + `/${p.b}/${p.id}` } }
   const body = `<section class="phead"><div class="wrap"><p class="grp">${esc(BOARDS[p.b])}</p><h1 class="art-h">${esc(p.title)}</h1><p class="lead">${ymd(p.date)}</p>{{crumbs}}</div></section>
-<article class="chap art"><div class="wrap"><div class="art-body">${p.text ? p.text.split('\n').map(t => `<p>${esc(t)}</p>`).join('') : ''}${p.imgs.map(u => `<img src="${esc(u)}" alt="${esc(p.title)}" loading="lazy">`).join('')}${(p.yts || []).map(id => `<div class="art-yt"><iframe src="https://www.youtube-nocookie.com/embed/${esc(id)}" title="${esc(p.title)} 영상" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`).join('')}</div><p class="art-back"><a class="btn ln sm" href="/${p.b}">${esc(BOARDS[p.b])} 목록</a> <a class="btn or sm" href="/contact">무료 레이팅 테스트 신청</a></p></div></article>`
+<article class="chap art"><div class="wrap"><div class="art-body">${artText(p.text)}${p.imgs.map(u => `<img src="${esc(u)}" alt="${esc(p.title)}" loading="lazy">`).join('')}${(p.yts || []).map(id => `<div class="art-yt"><iframe src="https://www.youtube-nocookie.com/embed/${esc(id)}" title="${esc(p.title)} 영상" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`).join('')}</div><p class="art-back"><a class="btn ln sm" href="/${p.b}">${esc(BOARDS[p.b])} 목록</a> <a class="btn or sm" href="/contact">무료 레이팅 테스트 신청</a></p></div></article>`
   return render(null, `<!--${JSON.stringify(meta)}-->\n${body}`)
 })
 // 4) sitemap.xml (실제 주소 기준. 테스트 중에는 robots.txt 가 전부 막고 있음)
