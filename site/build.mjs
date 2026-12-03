@@ -51,7 +51,7 @@ function coachCards(opts) {
   if (opts.limit) list = list.slice(0, Number(opts.limit))
   return list.map(c => {
     const role = c.majors.join(' · ')
-    // 사진: 내려받은 것(img/coaches) 먼저, 없으면 지금 사이트 사진 주소(임시)
+    // 사진: img/coaches(따로 받은 것) 먼저, 없으면 src (아임웹에서 옮겨 온 /img/m/…)
     const src = c.photo ? `/img/coaches/${c.photo}` : (c.src && c.src[0]) || ''
     const ph = src ? `<img src="${src}" alt="모두의음악 ${esc(role)} 코치 ${esc(c.name)}" loading="lazy" width="420" height="525">` : `<span class="mono" aria-hidden="true">${esc(c.name.replace(/[^가-힣]/g, '').slice(-2))}</span>`
     const head = opts.detail ? (c.tag || '') : (c.tag || c.creds[0] || '')
@@ -176,7 +176,7 @@ function render(file, rawText) {
   const ldHtml = lds.map(x => `<script type="application/ld+json">${JSON.stringify(x).replace(/</g, '\\u003c')}</script>`).join('\n')
   const map = {
     title: esc(meta.title), desc: esc(meta.desc || ''), canonical, path: meta.path,
-    ogimage: meta.og ? (meta.ogabs ? meta.og : SITE + meta.og) : SITE + '/img/og.jpg',
+    ogimage: meta.og ? (/^https?:/.test(meta.og) ? meta.og : SITE + meta.og) : SITE + '/img/og.jpg',
     bodyclass: meta.bodyclass || '', nav: navHtml(meta.nav), mnav: navHtml(meta.nav, true),
     mine: MINE.map(([t, h, , tip]) => `<a href="${h}" title="${tip}">${t}</a>`).join(''),
     head: (meta.head || '') + ldHtml, crumbs: crumbs(meta),
@@ -217,7 +217,7 @@ function artText(t) {
 const ART = POSTS.map(p => {
   const desc = (p.text || p.title).replace(/\s+/g, ' ').slice(0, 140)
   const meta = { path: `/${p.b}/${p.id}`, nav: 'news', title: `${p.title} | ${BOARDS[p.b]} · 모두의음악`, desc, og: p.imgs[0] || '', ogabs: !!p.imgs[0],
-    ld: { '@context': 'https://schema.org', '@type': 'Article', headline: p.title.slice(0, 110), datePublished: p.date, ...(p.imgs[0] ? { image: p.imgs.slice(0, 3) } : {}), publisher: { '@type': 'EducationalOrganization', name: '모두의음악 버클리음대동문 실용음악학원', url: SITE + '/' }, mainEntityOfPage: SITE + `/${p.b}/${p.id}` } }
+    ld: { '@context': 'https://schema.org', '@type': 'Article', headline: p.title.slice(0, 110), datePublished: p.date, ...(p.imgs[0] ? { image: p.imgs.slice(0, 3).map(u => /^https?:/.test(u) ? u : SITE + u) } : {}), publisher: { '@type': 'EducationalOrganization', name: '모두의음악 버클리음대동문 실용음악학원', url: SITE + '/' }, mainEntityOfPage: SITE + `/${p.b}/${p.id}` } }
   const body = `<section class="phead"><div class="wrap"><p class="grp">${esc(BOARDS[p.b])}</p><h1 class="art-h">${esc(p.title)}</h1><p class="lead">${ymd(p.date)}</p>{{crumbs}}</div></section>
 <article class="chap art"><div class="wrap"><div class="art-body">${artText(p.text)}${p.imgs.map(u => `<img src="${esc(u)}" alt="${esc(p.title)}" loading="lazy">`).join('')}${(p.yts || []).map(id => `<div class="art-yt"><iframe src="https://www.youtube-nocookie.com/embed/${esc(id)}" title="${esc(p.title)} 영상" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`).join('')}</div><p class="art-back"><a class="btn ln sm" href="/${p.b}">${esc(BOARDS[p.b])} 목록</a> <a class="btn or sm" href="/contact">무료 레이팅 테스트 신청</a></p></div></article>`
   return render(null, `<!--${JSON.stringify(meta)}-->\n${body}`)
