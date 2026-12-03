@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>{{title}}</title>
+<meta name="description" content="{{desc}}">
+<meta name="robots" content="noindex, nofollow">
+<link rel="canonical" href="{{canonical}}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="모두의음악 실용음악학원">
+<meta property="og:title" content="{{title}}">
+<meta property="og:description" content="{{desc}}">
+<meta property="og:url" content="{{canonical}}">
+<meta property="og:image" content="{{ogimage}}">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1d1a17">
+<link rel="icon" href="/img/favicon-48.png" sizes="48x48">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="/assets/base.css">
+<link rel="stylesheet" href="/assets/site.css">
+{{head}}
+</head>
+<body class="{{bodyclass}}">
+<a class="sr skip" href="#main">본문 바로가기</a>
+<div class="testnote">새 사이트 테스트 주소<span class="long"> · 검색에 나오지 않아요 · 지금 사이트는 www.modu-music.com</span> · <a href="/">시안 고르기로</a></div>
+
+<header class="head" data-head>
+  <div class="wrap">
+    <a class="logo" href="/main" aria-label="모두의음악 처음으로"><img src="/img/logo-h-light.png" alt="모두의음악 MODU MUSIC" width="102" height="42"></a>
+    <nav class="nav" aria-label="주 메뉴">{{nav}}</nav>
+    <div class="mine" aria-label="재원생 바로가기">{{mine}}</div>
+    <a class="btn or cta" href="/contact">무료 레이팅 테스트</a>
+    <button class="menu-btn" type="button" data-menu aria-expanded="false" aria-controls="drawer" aria-label="메뉴 열기"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+  <nav class="drawer" id="drawer" aria-label="휴대폰 메뉴">
+    {{mnav}}
+    <div class="pair">{{mine}}</div>
+    <a class="btn or go" href="/contact">무료 레이팅 테스트</a>
+  </nav>
+</header>
+
+<main id="main">
+{{body}}
+</main>
+
+<!--@include footer-->
+
+<div class="mbar" aria-label="빠른 연락"><a href="http://pf.kakao.com/_rxlTIj/chat">카톡</a><button type="button" id="callBtn" aria-expanded="false" aria-controls="callsheet">전화</button><a class="go" href="/contact">무료 레이팅 테스트</a></div>
+<div class="callsheet" id="callsheet" hidden><a href="tel:0269541988">홍대뮤지션센터 <span>02-6954-1988</span></a><a href="tel:0226857888">광명뮤지션센터 <span>02-2685-7888</span></a></div>
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-label="모두의음악 영상"><div class="box"><button class="x" type="button" id="modalX">닫기</button><div id="modalBody"></div></div></div>
+
+<script src="/assets/site.js"></script>
+</body>
+</html>

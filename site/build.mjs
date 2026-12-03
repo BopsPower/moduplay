@@ -1,0 +1,110 @@
+// 모두의음악 학원 사이트 — 페이지 찍어 내기 (버셀에서 `node build.mjs` 로 실행, 의존성 없음)
+// src/pages/*.html  맨 위 <!--{ ...JSON }--> 에 제목·설명·주소·메뉴 위치를 적고, 본문만 씀
+// src/layout.html   모든 페이지 공통 틀 ({{...}} 자리 채움)
+// src/partials/*.html  <!--@include 이름--> 으로 끼워 넣는 조각
+// 결과: dist/ (버셀이 이 폴더를 그대로 올림)
+import fs from 'node:fs'
+import path from 'node:path'
+
+const ROOT = path.dirname(new URL(import.meta.url).pathname)
+const SRC = path.join(ROOT, 'src')
+const OUT = path.join(ROOT, 'dist')
+const SITE = 'https://www.modu-music.com'
+
+// 메뉴 (지금 사이트 주소 그대로)
+export const NAV = [
+  { key: 'intro', label: '학원소개', href: '/intro-01', items: [
+    ['소개', '/intro-01'], ['비전과 스토리', '/intro-02'], ['원장소개', '/intro-03'], ['학원 시설', '/intro-04'], ['홍대뮤지션센터', '/hongdae'], ['광명뮤지션센터', '/gwangmyeong']] },
+  { key: 'edu', label: '교육시스템', href: '/education-system', items: [
+    ['교육시스템', '/education-system'], ['입시프로그램', '/program'], ['유학프로그램', '/study-abroad']] },
+  { key: 'coach', label: '뮤지션코치', href: '/133', items: [
+    ['기악', '/133'], ['보컬', '/134'], ['미디·작곡', '/135']] },
+  { key: 'grow', label: '성장경험', href: '/student-success-videos', items: [
+    ['합격생 영상', '/student-success-videos'], ['공연 영상', '/performance-videos'], ['앙상블 영상', '/ensemble-videos'], ['오픈마이크', '/open-mic-videos']] },
+  { key: 'news', label: '소식', href: '/news-01', items: [
+    ['MODA 소식', '/news-01'], ['공연 소식', '/news-02'], ['이모저모', '/news-03']] },
+  { key: 'tuition', label: '교습비', href: '/tuition' },
+]
+const MINE = [['모두온라인', 'https://modu-music.liveklass.com/', '/moduonline'], ['모두플레이', 'https://play.modu-music.com/', '/moduplay']]
+
+const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+const read = p => fs.readFileSync(p, 'utf8')
+
+// 코치 카드 (src/data/coaches.json)
+const COACHES = fs.existsSync(path.join(SRC, 'data', 'coaches.json')) ? JSON.parse(read(path.join(SRC, 'data', 'coaches.json'))) : []
+function coachCards(opts) {
+  let list = COACHES
+  if (opts.major) list = list.filter(c => c.majors.includes(opts.major))
+  if (opts.limit) list = list.slice(0, Number(opts.limit))
+  return list.map(c => {
+    const role = c.majors.join(' · ')
+    const ph = c.photo ? `<img src="/img/coaches/${c.photo}" alt="모두의음악 ${esc(role)} 코치 ${esc(c.name)}" loading="lazy" width="420" height="525">` : `<span class="mono" aria-hidden="true">${esc(c.name.replace(/[^가-힣]/g, '').slice(-2))}</span>`
+    const head = c.tag || c.creds[0] || ''
+    const more = opts.detail ? `<ul class="creds">${c.creds.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''
+    return `<article class="coach" data-major="${esc(c.majors.join(' '))}" id="${c.id}"><div class="ph">${ph}</div><div class="tx"><span class="mj">${esc(role)}</span><h3>${esc(c.name)}</h3>${c.en ? `<span class="en">${esc(c.en)}</span>` : ''}<p>${esc(head)}</p>${more}</div></article>`
+  }).join('')
+}
+function faces() {
+  return COACHES.map(c => c.photo ? `<a href="/${{'보컬':'134','미디':'135'}[c.majors[0]] || '133'}#${c.id}" title="${esc(c.name)} · ${esc(c.majors.join(' · '))}"><img src="/img/coaches/${c.photo}" alt="${esc(c.name)} 코치" loading="lazy" width="80" height="80"></a>` : '').join('')
+}
+const COUNT = { coaches: COACHES.length }
+
+function partials(html, depth = 0) {
+  if (depth > 5) return html
+  html = html.replace(/<!--@coaches([^>]*)-->/g, (_, a) => coachCards(Object.fromEntries([...a.matchAll(/(\w+)=?([^\s]*)/g)].map(m => [m[1], m[2] || true]))))
+  html = html.replace(/<!--@faces-->/g, () => faces())
+  html = html.replace(/\{\{count:(\w+)\}\}/g, (_, k) => COUNT[k] ?? '')
+  return html.replace(/<!--@include ([\w-]+)-->/g, (_, n) => partials(read(path.join(SRC, 'partials', n + '.html')), depth + 1))
+}
+
+function navHtml(active, mobile) {
+  if (mobile) {
+    return NAV.map(g => g.items
+      ? `<details class="m-group"${g.key === active ? ' open' : ''}><summary>${g.label}</summary>${g.items.map(([t, h]) => `<a href="${h}">${t}</a>`).join('')}</details>`
+      : `<a class="m-link" href="${g.href}">${g.label}</a>`).join('')
+  }
+  return NAV.map(g => g.items
+    ? `<div class="nav-g${g.key === active ? ' on' : ''}"><a class="nav-top" href="${g.href}" aria-haspopup="true">${g.label}</a><div class="nav-drop">${g.items.map(([t, h]) => `<a href="${h}">${t}</a>`).join('')}</div></div>`
+    : `<div class="nav-g${g.key === active ? ' on' : ''}"><a class="nav-top" href="${g.href}">${g.label}</a></div>`).join('')
+}
+
+function crumbs(meta) {
+  const g = NAV.find(x => x.key === meta.nav)
+  if (!g || !g.items) return ''
+  return `<nav class="crumbs" aria-label="이 메뉴의 다른 페이지">${g.items.map(([t, h]) => `<a href="${h}"${h === meta.path ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav>`
+}
+
+function render(file) {
+  const raw = read(file)
+  const m = raw.match(/^<!--(\{[\s\S]*?\})-->\s*/)
+  if (!m) throw new Error('맨 위 설정(<!--{...}-->)이 없음: ' + file)
+  const meta = JSON.parse(m[1])
+  let body = partials(raw.slice(m[0].length))
+  let html = partials(read(path.join(SRC, 'layout.html')))
+  const canonical = SITE + (meta.path === '/main' ? '/' : meta.path)
+  const map = {
+    title: esc(meta.title), desc: esc(meta.desc || ''), canonical, path: meta.path,
+    ogimage: meta.og ? SITE + meta.og : SITE + '/img/og.jpg',
+    bodyclass: meta.bodyclass || '', nav: navHtml(meta.nav), mnav: navHtml(meta.nav, true),
+    mine: MINE.map(([t, h]) => `<a href="${h}">${t}</a>`).join(''),
+    head: meta.head || '', crumbs: crumbs(meta), body,
+  }
+  html = html.replace(/\{\{(\w+)\}\}/g, (_, k) => (k in map ? map[k] : ''))
+  const out = meta.path === '/' ? 'index.html' : meta.path.replace(/^\//, '') + '.html'
+  fs.mkdirSync(path.dirname(path.join(OUT, out)), { recursive: true })
+  fs.writeFileSync(path.join(OUT, out), html)
+  return { out, path: meta.path }
+}
+
+// 1) dist 비우고 정적 파일 복사 (src·dist·빌드 파일 빼고 전부)
+fs.rmSync(OUT, { recursive: true, force: true })
+fs.mkdirSync(OUT, { recursive: true })
+const SKIP = new Set(['src', 'dist', 'build.mjs', 'README.md', 'vercel.json', 'node_modules', '.vercel'])
+for (const name of fs.readdirSync(ROOT)) {
+  if (SKIP.has(name) || name.startsWith('.')) continue
+  fs.cpSync(path.join(ROOT, name), path.join(OUT, name), { recursive: true })
+}
+// 2) 페이지 만들기
+const pagesDir = path.join(SRC, 'pages')
+const made = fs.existsSync(pagesDir) ? fs.readdirSync(pagesDir).filter(f => f.endsWith('.html')).sort().map(f => render(path.join(pagesDir, f))) : []
+console.log('페이지', made.length + '개:', made.map(x => x.path).join(' '))

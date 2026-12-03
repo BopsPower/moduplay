@@ -4,14 +4,58 @@
     {
       "source": "/(.*)",
       "headers": [
-        { "key": "X-Robots-Tag", "value": "noindex, nofollow" }
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
       ]
     },
     {
       "source": "/img/(.*)",
       "headers": [
-        { "key": "Cache-Control", "value": "public, max-age=604800" }
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=604800"
+        }
       ]
+    },
+    {
+      "source": "/video/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=2592000"
+        }
+      ]
+    }
+  ],
+  "buildCommand": "node build.mjs",
+  "outputDirectory": "dist",
+  "redirects": [
+    {
+      "source": "/Introduction",
+      "destination": "/intro-01",
+      "permanent": true
+    },
+    {
+      "source": "/127",
+      "destination": "/education-system",
+      "permanent": true
+    },
+    {
+      "source": "/125",
+      "destination": "/133",
+      "permanent": true
+    },
+    {
+      "source": "/videos",
+      "destination": "/student-success-videos",
+      "permanent": true
+    },
+    {
+      "source": "/news",
+      "destination": "/news-01",
+      "permanent": true
     }
   ]
 }

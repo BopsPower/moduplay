@@ -1,0 +1,124 @@
+// 모두의음악 학원 사이트 — 공통 동작 (빌드한 페이지들이 같이 씀)
+(function () {
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
+  var $ = function (s, r) { return (r || document).querySelector(s) }
+  var $$ = function (s, r) { return [].slice.call((r || document).querySelectorAll(s)) }
+  var phone = function () { return matchMedia('(max-width: 820px)').matches }
+  window.onSeen = function (el, fn, th) {
+    if (!el) return
+    if (reduce || !('IntersectionObserver' in window)) return fn(true)
+    var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { fn(false); io.disconnect() } }, { threshold: th || .35 })
+    io.observe(el)
+  }
+
+  // 머리줄: 내리면 배경 채움
+  var head = $('[data-head]')
+  if (head) { var solid = function () { head.classList.toggle('solid', scrollY > 30) }; addEventListener('scroll', solid, { passive: true }); solid() }
+
+  // 휴대폰 메뉴
+  var mb = $('[data-menu]'), dr = $('#drawer')
+  if (mb && dr) {
+    mb.onclick = function () { var o = dr.classList.toggle('open'); mb.setAttribute('aria-expanded', o); mb.setAttribute('aria-label', o ? '메뉴 닫기' : '메뉴 열기'); head.classList.toggle('open', o) }
+    dr.addEventListener('click', function (e) { if (e.target.closest('a')) { dr.classList.remove('open'); mb.setAttribute('aria-expanded', false); head.classList.remove('open') } })
+  }
+
+  // 전화: 두 캠퍼스 고르기
+  var cb = $('#callBtn'), cs = $('#callsheet')
+  if (cb && cs) {
+    cb.onclick = function () { cs.hidden = !cs.hidden; cb.setAttribute('aria-expanded', !cs.hidden) }
+    document.addEventListener('click', function (e) { if (!cs.hidden && !e.target.closest('#callsheet,#callBtn')) { cs.hidden = true; cb.setAttribute('aria-expanded', false) } })
+  }
+
+  // 영상 크게 보기 (학원 영상 mp4 · 유튜브)
+  var modal = $('#modal'), mbody = $('#modalBody')
+  function openModal(html, port) { modal.classList.toggle('port', !!port); mbody.innerHTML = html; modal.hidden = false; $('#modalX').focus() }
+  function closeModal() { modal.hidden = true; mbody.innerHTML = '' }
+  if (modal) {
+    $('#modalX').onclick = closeModal
+    modal.addEventListener('click', function (e) { if (e.target === modal) closeModal() })
+    addEventListener('keydown', function (e) { if (e.key === 'Escape' && !modal.hidden) closeModal() })
+    $$('[data-film]').forEach(function (b) {
+      b.onclick = function () { var p = phone(); openModal('<video src="/video/film-' + (p ? 'tall' : 'wide') + '.mp4" controls autoplay playsinline style="position:absolute;inset:0;width:100%;height:100%;background:#000"></video>', p) }
+    })
+    $$('[data-yt]').forEach(function (b) {
+      b.onclick = function () { openModal('<iframe src="https://www.youtube-nocookie.com/embed/' + b.dataset.yt + '?autoplay=1&rel=0" title="영상" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe>', false) }
+    })
+  }
+
+  // 첫 화면 영상: 화면 폭에 맞는 것 하나만 받음, 화면 밖이면 멈춤
+  $$('video[data-hero]').forEach(function (v) {
+    var p = phone(), key = p ? 'tall' : 'wide'
+    v.poster = '/video/hero-' + key + '.jpg'
+    if (reduce) return
+    v.src = '/video/hero-' + key + '.mp4'
+    v.muted = true; v.loop = true; v.playsInline = true
+    var play = function () { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}) }
+    play()
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { es[0].isIntersecting ? play() : v.pause() }, { threshold: .1 }).observe(v)
+  })
+
+  // 가로 줄 넘기기 단추
+  $$('[data-scroll]').forEach(function (b) {
+    b.onclick = function () { var t = $(b.dataset.scroll); t.scrollBy({ left: Number(b.dataset.dir) * t.clientWidth * .8, behavior: reduce ? 'auto' : 'smooth' }) }
+  })
+
+  // 성장 시스템: 내리는 만큼 선이 차오름
+  var track = $('#track')
+  if (track) {
+    var fill = $('.fill', track), steps = $$('.step', track)
+    var prog = function () {
+      var r = track.getBoundingClientRect(), mid = innerHeight * .6
+      fill.style.height = Math.max(0, Math.min(r.height - 40, mid - r.top - 20)) + 'px'
+      steps.forEach(function (s) { var n = $('.n', s).getBoundingClientRect(); s.classList.toggle('on', n.top + n.height / 2 < mid) })
+    }
+    if (reduce) { fill.style.height = 'calc(100% - 40px)'; steps.forEach(function (s) { s.classList.add('on') }) }
+    else { addEventListener('scroll', prog, { passive: true }); addEventListener('resize', prog); prog() }
+  }
+
+  // 레이팅 표 (예시 값)
+  var grid = $('#grid')
+  if (grid) {
+    var AREAS = ['실기', '청음', '이론', '예술성']
+    var EX = { '기악': [[3, 2, 2, 4], [4, 4, 3, 5], [6, 5, 5, 6]], '보컬': [[4, 2, 1, 5], [5, 3, 3, 6], [6, 5, 4, 7]], '싱어송라이터': [[3, 3, 2, 5], [4, 4, 3, 6], [5, 5, 5, 7]], '미디작곡': [[2, 3, 3, 4], [3, 4, 5, 5], [5, 5, 6, 6]] }
+    var WHEN = ['처음', '3개월 뒤', '6개월 뒤'], major = '보컬', when = 0
+    var mj = $('#majors'), wh = $('#when')
+    mj.innerHTML = Object.keys(EX).map(function (k) { return '<button type="button" aria-pressed="' + (k === major) + '">' + k + '</button>' }).join('')
+    wh.innerHTML = WHEN.map(function (k, i) { return '<button type="button" aria-pressed="' + (i === when) + '">' + k + '</button>' }).join('')
+    var html = '<span></span>'; for (var i = 1; i <= 10; i++) html += '<span class="h">' + i + '</span>'; html += '<span class="h">단계</span>'
+    AREAS.forEach(function (a) { html += '<span class="nm">' + a + '</span>'; for (var i = 1; i <= 10; i++) html += '<span class="c"></span>'; html += '<span class="lv">0</span>' })
+    grid.innerHTML = html
+    var cells = $$('.c', grid), lvs = $$('.lv', grid)
+    var draw = function () {
+      var v = EX[major][when]
+      AREAS.forEach(function (a, r) { cells.slice(r * 10, r * 10 + 10).forEach(function (c, i) { c.className = 'c' + (i < v[r] ? ' on' : '') + (i === v[r] - 1 ? ' top' : '') }); lvs[r].textContent = v[r] })
+      $('#board-title').textContent = major + ' 레이팅 표 · ' + WHEN[when]
+    }
+    ;[].forEach.call(mj.children, function (b) { b.onclick = function () { major = b.textContent;[].forEach.call(mj.children, function (x) { x.setAttribute('aria-pressed', x === b) }); draw() } })
+    ;[].forEach.call(wh.children, function (b, i) { b.onclick = function () { when = i;[].forEach.call(wh.children, function (x) { x.setAttribute('aria-pressed', x === b) }); draw() } })
+    draw()
+    onSeen(grid, function (now) { if (now) return; setTimeout(function () { wh.children[1].click() }, 900); setTimeout(function () { wh.children[2].click() }, 1900) }, .5)
+  }
+
+  // 코치 거르기 (전공 단추)
+  $$('[data-coach-filter]').forEach(function (bar) {
+    var list = $(bar.dataset.coachFilter)
+    bar.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return
+      $$('button', bar).forEach(function (x) { x.setAttribute('aria-pressed', x === b) })
+      var k = b.dataset.k
+      $$('[data-major]', list).forEach(function (c) { c.hidden = !(k === 'all' || c.dataset.major.split(' ').indexOf(k) >= 0) })
+    })
+  })
+
+  // 신청서 (아직 보내지 않음 — DB 연결 전)
+  $$('form[data-demo]').forEach(function (f) {
+    f.noValidate = true
+    f.onsubmit = function (e) {
+      e.preventDefault()
+      var msg = $('.msg', f)
+      var miss = $$('[required]', f).filter(function (x) { return x.type === 'checkbox' ? !x.checked : !x.value.trim() })
+      if (miss.length) { msg.textContent = '빈 칸이 있어요: ' + miss.map(function (x) { return x.type === 'checkbox' ? '개인정보 동의' : $('label[for="' + x.id + '"]', f).textContent }).join(', '); miss[0].focus(); return }
+      msg.textContent = '테스트 주소라 아직 보내지지 않아요. 학원 DB 연결 뒤에는 바로 저장되고 담당자에게 알림이 갑니다.'
+    }
+  })
+})()
