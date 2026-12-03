@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>시안 B 성장 리포트 · 모두의음악 실용음악학원</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="/assets/base.css">
+<style>
+/* 시안 B — 성장 리포트: 학부모의 막연한 불안을 숫자와 기록으로 풀어 줌 */
+:root{
+  --page:#eef1f5; --card:#fff; --navy:#0f2340; --navy-2:#1b3a63; --muted:#56667d; --line:#d5dce6;
+  --signal:#f3791f; --signal-soft:#fff0e3; --up:#14805a;
+}
+body{background:var(--page);color:var(--navy)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:54px;padding:0 24px;border-radius:12px;font-weight:700;font-size:16px;text-decoration:none;border:0;cursor:pointer;white-space:nowrap}
+.btn.go{background:var(--signal);color:#fff}
+.btn.go:hover{background:#e06a12}
+.btn.line{background:#fff;color:var(--navy);border:1.5px solid var(--line)}
+.btn.line:hover{border-color:var(--navy)}
+.btn.sm{height:42px;padding:0 16px;font-size:14.5px;border-radius:10px}
+
+.head{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.head .wrap{display:flex;align-items:center;gap:20px;height:68px}
+.logo img{height:36px;width:auto}
+.nav{display:flex;gap:24px;margin-left:12px}
+.nav a{text-decoration:none;font-weight:500;font-size:15.5px;color:var(--muted)}
+.nav a:hover{color:var(--navy)}
+.mine{display:flex;gap:6px;margin-left:auto;font-size:13px;align-items:center;color:var(--muted)}
+.mine a{text-decoration:none;padding:6px 12px;border-radius:999px;background:var(--page);color:var(--navy);font-weight:500}
+.head .cta{height:42px;padding:0 16px;font-size:14.5px;border-radius:10px}
+.menu-btn{display:none;margin-left:auto;background:none;border:0;padding:8px;cursor:pointer}
+.drawer{display:none}
+@media (max-width:1080px){.nav,.mine{display:none}.head .cta{margin-left:auto}}
+@media (max-width:820px){
+  .head .cta{display:none}.menu-btn{display:block}
+  .drawer.open{display:flex;flex-direction:column;padding:4px var(--gutter) 18px;background:#fff}
+  .drawer a{padding:13px 0;text-decoration:none;font-weight:700;font-size:18px;border-bottom:1px solid var(--line)}
+  .drawer .pair{display:flex;gap:8px;margin-top:14px}
+  .drawer .pair a{flex:1;text-align:center;border:1px solid var(--line);border-radius:12px;font-size:15px}
+}
+
+/* 첫 화면: 질문 + 리포트 */
+.hero{padding:64px 0 80px}
+.hero .wrap{display:grid;grid-template-columns:1.02fr 1fr;gap:56px;align-items:center}
+.who{font-size:15px;font-weight:700;color:var(--navy-2)}
+.hero h1{font-size:clamp(36px,4.6vw,62px);line-height:1.14;margin-top:14px}
+.hero .lead{margin-top:20px;font-size:18px;color:var(--muted);max-width:520px}
+.hero .acts{display:flex;gap:10px;margin-top:30px;flex-wrap:wrap}
+.terms{display:flex;gap:18px;margin-top:22px;font-size:14.5px;font-weight:700;flex-wrap:wrap}
+.terms span{display:flex;align-items:center;gap:6px}
+.terms span::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--signal)}
+.report{background:var(--card);border-radius:24px;padding:26px 26px 22px;box-shadow:0 1px 0 var(--line),0 30px 60px rgba(15,35,64,.12);position:relative}
+.report .rh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.report .rh b{font-family:var(--font-title);font-size:20px}
+.report .rh span{font-size:12.5px;color:var(--muted)}
+.report .tag{position:absolute;top:-12px;right:22px;background:var(--navy);color:#fff;font-size:12px;font-weight:700;padding:5px 10px;border-radius:8px}
+.areas{margin-top:18px;display:grid;gap:12px}
+.area{display:grid;grid-template-columns:62px 1fr 46px 42px;gap:12px;align-items:center}
+.area .nm{font-weight:700;font-size:15px}
+.segs{display:grid;grid-template-columns:repeat(10,1fr);gap:3px}
+.segs i{height:14px;border-radius:3px;background:#e7ecf2;transition:background .25s}
+.segs i.on{background:var(--navy-2)}
+.segs i.top{background:var(--signal)}
+.area .lv{font-family:var(--font-title);font-weight:800;font-size:26px;text-align:right;line-height:1}
+.area .lv small{font-size:12px;color:var(--muted);font-weight:700}
+.area .d{font-size:12.5px;font-weight:700;color:var(--up);text-align:right}
+.trend{margin-top:20px;padding-top:16px;border-top:1px dashed var(--line);display:grid;grid-template-columns:1fr 1.2fr;gap:18px;align-items:center}
+.trend svg{width:100%;height:auto}
+.trend p{font-size:13.5px;color:var(--muted)}
+.trend p b{color:var(--navy)}
+.report .foot-note{margin-top:14px;font-size:12px;color:var(--muted)}
+@media (max-width:960px){.hero .wrap{grid-template-columns:1fr;gap:40px}.hero{padding:40px 0 60px}.hero .lead{font-size:16.5px}}
+@media (max-width:520px){.hero .acts .btn{flex:1 1 100%}.report{padding:22px 16px 18px}.area{grid-template-columns:52px 1fr 38px 34px;gap:8px}.trend{grid-template-columns:1fr}}
+
+/* 단체 사진 띠 */
+.band{position:relative}
+.band img{width:100%;height:clamp(300px,46vw,620px);object-fit:cover}
+.band .cap{position:absolute;left:0;right:0;bottom:0;padding:60px 0 30px;background:linear-gradient(0deg,rgba(8,18,34,.85),transparent);color:#fff}
+.band .cap p{font-family:var(--font-title);font-weight:800;font-size:clamp(22px,3vw,38px);line-height:1.25}
+.band .cap small{display:block;margin-top:8px;font-family:var(--font-body);font-weight:500;font-size:15px;opacity:.85}
+
+.sec{padding:100px 0}
+.sec.white{background:#fff}
+.sec-h{max-width:760px}
+.sec-h h2{font-size:clamp(30px,3.8vw,48px)}
+.sec-h p{margin-top:14px;color:var(--muted);font-size:17px}
+@media (max-width:820px){.sec{padding:72px 0}}
+
+/* 네 단계 */
+.flow{list-style:none;margin:48px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:0;counter-reset:s}
+.flow li{position:relative;padding:0 24px 0 0}
+.flow li::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--navy);color:#fff;font-family:var(--font-title);font-weight:800;font-size:18px;position:relative;z-index:1}
+.flow li::after{content:'';position:absolute;top:22px;left:46px;right:0;height:2px;background:var(--line)}
+.flow li:last-child::after{display:none}
+.flow h3{font-size:24px;margin-top:18px}
+.flow p{margin-top:8px;color:var(--muted);font-size:15.5px}
+.flow .get{display:inline-block;margin-top:14px;font-size:13.5px;font-weight:700;background:var(--signal-soft);color:#b5530b;padding:6px 10px;border-radius:8px}
+@media (max-width:900px){.flow{grid-template-columns:1fr;gap:28px}.flow li{padding:0 0 0 64px}.flow li::before{position:absolute;left:0;top:0}.flow li::after{top:46px;bottom:-28px;left:22px;right:auto;width:2px;height:auto}.flow h3{margin-top:6px}}
+
+/* 숫자 */
+.proof{display:grid;grid-template-columns:1.25fr 1fr 1fr;grid-template-rows:auto auto;gap:16px;margin-top:48px}
+.stat{background:var(--page);border-radius:18px;padding:26px}
+.sec.white .stat{background:var(--page)}
+.stat .v{font-family:var(--font-title);font-weight:800;font-size:clamp(40px,4.6vw,64px);line-height:1}
+.stat .v small{font-size:.38em;margin-left:4px;color:var(--muted)}
+.stat .k{margin-top:10px;font-weight:700}
+.stat .s{margin-top:4px;font-size:13px;color:var(--muted)}
+.stat.big{grid-row:span 2;background:var(--navy);color:#fff;display:flex;flex-direction:column;justify-content:space-between}
+.stat.big .v{font-size:clamp(72px,9vw,128px);color:#fff}
+.stat.big .v small{color:#ffb680}
+.stat.big .s{color:rgba(255,255,255,.7)}
+.stat.big .list{margin-top:22px;display:flex;flex-wrap:wrap;gap:6px}
+.stat.big .list span{font-size:13px;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.1)}
+@media (max-width:900px){.proof{grid-template-columns:1fr 1fr}.stat.big{grid-column:1/-1;grid-row:auto}}
+.posters{margin-top:28px;padding:0 var(--gutter)}
+.posters img{width:clamp(170px,17vw,220px);aspect-ratio:560/792;object-fit:cover;border-radius:10px;box-shadow:0 8px 20px rgba(15,35,64,.12)}
+.ph{display:flex;justify-content:space-between;align-items:end;margin-top:64px;gap:20px}
+.ph h3{font-size:26px}
+.ph p{color:var(--muted);font-size:14.5px;margin-top:6px}
+.arrows{display:flex;gap:8px}
+.arrows button{width:46px;height:46px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-size:20px;cursor:pointer}
+@media (max-width:820px){.arrows{display:none}.posters img{width:56vw}}
+
+/* 목표별 */
+.goals{display:grid;grid-template-columns:280px 1fr;gap:26px;margin-top:44px}
+.tabs{display:flex;flex-direction:column;gap:8px}
+.tabs button{text-align:left;padding:16px 18px;border-radius:14px;border:1.5px solid var(--line);background:#fff;cursor:pointer;font-weight:700;font-size:16px}
+.tabs button[aria-selected=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.panel{background:#fff;border-radius:20px;padding:32px;border:1.5px solid var(--line)}
+.panel h3{font-size:24px;line-height:1.4}
+.panel .b{margin-top:12px;color:var(--muted)}
+.panel dl{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:22px 0 0}
+.panel dl div{background:var(--page);border-radius:12px;padding:14px}
+.panel dt{font-weight:700;color:var(--signal);font-size:14px}
+.panel dd{margin:4px 0 0;font-size:14.5px}
+.panel .pr{margin-top:16px;font-weight:700}
+.panel .btn{margin-top:22px}
+@media (max-width:900px){.goals{grid-template-columns:1fr}.tabs{flex-direction:row;overflow-x:auto;scrollbar-width:none}.tabs button{flex:none;padding:12px 16px}.panel{padding:22px}.panel dl{grid-template-columns:1fr}}
+
+/* 코치 */
+.coach{display:grid;grid-template-columns:1fr 1.3fr;gap:48px;align-items:center}
+.faces{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.faces img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:12px}
+.unis{margin-top:48px;padding-top:32px;border-top:1px solid var(--line)}
+.unis h3{font-size:20px}
+.unis p{color:var(--muted);font-size:14px;margin-top:4px}
+.uni-row{display:grid;grid-template-columns:repeat(8,1fr);gap:16px;margin-top:20px}
+.uni-row figure{margin:0;text-align:center}
+.uni-row img{width:100%;aspect-ratio:1;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:50%;padding:8px}
+.uni-row figcaption{font-size:12px;color:var(--muted);margin-top:6px}
+.links{display:flex;gap:8px;margin-top:22px;flex-wrap:wrap}
+@media (max-width:900px){.coach{grid-template-columns:1fr}.uni-row{grid-template-columns:repeat(4,1fr)}}
+
+/* 집에서도 이어지는 기록 */
+.home{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:44px}
+.svc{background:#fff;border:1.5px solid var(--line);border-radius:20px;padding:26px}
+.svc .k{font-size:13.5px;font-weight:700;color:var(--signal)}
+.svc h3{font-size:26px;margin-top:4px}
+.svc p{color:var(--muted);margin-top:8px}
+.svc .acts{margin-top:18px}
+@media (max-width:820px){.home{grid-template-columns:1fr}}
+
+/* 신청 + 캠퍼스 */
+.apply-sec{background:var(--navy);color:#fff}
+.apply-sec .sec-h p{color:rgba(255,255,255,.75)}
+.apply{display:grid;grid-template-columns:1fr 1fr;gap:56px}
+.gets{list-style:none;margin:28px 0 0;padding:0;display:grid;gap:10px}
+.gets li{padding:14px 16px;border-radius:12px;background:rgba(255,255,255,.07);font-weight:700}
+.camps{margin-top:28px;display:grid;gap:10px;font-size:14.5px}
+.camps a{display:flex;justify-content:space-between;gap:10px;padding:14px 16px;border-radius:12px;border:1px solid rgba(255,255,255,.18);text-decoration:none}
+.camps a span{color:#ffb680;font-family:var(--font-title);font-weight:700}
+.camps small{display:block;color:rgba(255,255,255,.65);font-size:12.5px;margin-top:2px}
+.hours{margin-top:16px;font-size:13.5px;color:rgba(255,255,255,.7)}
+.formcard{background:#fff;color:var(--navy);border-radius:22px;padding:30px}
+.formcard h3{font-size:22px;margin-bottom:16px}
+.formcard .form input,.formcard .form select{border:1.5px solid var(--line);background:#fff;color:var(--navy)}
+.formcard .form input:focus,.formcard .form select:focus{border-color:var(--navy-2);outline:none}
+.formcard .submit{width:100%;height:56px;font-size:17px}
+.formcard .msg{color:#b5530b}
+@media (max-width:900px){.apply{grid-template-columns:1fr;gap:36px}.formcard{padding:22px}}
+
+.foot{padding:48px 0 40px;font-size:13.5px;color:var(--muted);background:#fff;border-top:1px solid var(--line)}
+.foot .cols{display:grid;grid-template-columns:1.6fr 1fr;gap:30px}
+.foot img{height:32px;width:auto;margin-bottom:14px}
+.foot p + p{margin-top:10px}
+.foot .quick{display:flex;flex-direction:column;gap:8px}
+.foot .quick a{text-decoration:none;color:var(--navy);font-weight:700}
+@media (max-width:820px){.foot .cols{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="testnote">새 사이트 시안 B <b>성장 리포트</b> · 테스트 주소라 검색에 나오지 않아요 · <a href="/">시안 고르기로</a></div>
+
+<header class="head" data-head>
+  <div class="wrap">
+    <a class="logo" href="/b" aria-label="모두의음악 처음으로"><img src="/img/logo-dark.png" alt="모두의음악 MODU MUSIC" width="87" height="36"></a>
+    <nav class="nav" aria-label="주 메뉴"><a href="#how">교육 시스템</a><a href="#proof">입시 결과</a><a href="#goals">목표별 안내</a><a href="#coach">코치</a><a href="#apply">캠퍼스</a></nav>
+    <div class="mine" aria-label="재원생 바로가기">재원생<a href="https://modu-music.liveklass.com/">모두온라인</a><a href="https://play.modu-music.com/">모두플레이</a></div>
+    <a class="btn go cta" href="#apply">무료 레이팅 테스트</a>
+    <button class="menu-btn" type="button" data-menu aria-expanded="false" aria-controls="drawer" aria-label="메뉴 열기"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+  <nav class="drawer" id="drawer" aria-label="휴대폰 메뉴">
+    <a href="#how">교육 시스템</a><a href="#proof">입시 결과</a><a href="#goals">목표별 안내</a><a href="#coach">코치</a><a href="#apply">무료 레이팅 테스트 · 캠퍼스</a>
+    <div class="pair"><a href="https://modu-music.liveklass.com/">모두온라인</a><a href="https://play.modu-music.com/">모두플레이</a></div>
+  </nav>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <p class="who">버클리음대 동문이 설립한 실용음악학원</p>
+        <h1>재능은 보이는데,<br>어디서부터 시작할지<br>막막하셨다면</h1>
+        <p class="lead">먼저 지금 실력을 숫자로 확인하세요. 30분 레이팅 테스트로 실기·청음·이론·예술성의 위치를 1~10단계로 알려 드립니다.</p>
+        <div class="acts"><a class="btn go" href="#apply">무료 레이팅 테스트 신청</a><a class="btn line" href="#how">어떻게 진행되나요</a></div>
+        <div class="terms"><span>비용 0원</span><span>30분 이내</span><span>등록 의무 없음</span></div>
+      </div>
+      <figure class="report" style="margin:0" aria-labelledby="rep-cap">
+        <span class="tag">예시 화면</span>
+        <div class="rh"><b>월간 성장 리포트</b><span>예시 학생, 고1, 보컬 지망, 등록 3개월 차</span></div>
+        <div class="areas" id="areas"></div>
+        <div class="trend">
+          <svg viewBox="0 0 220 90" role="img" aria-label="세 달 동안 네 영역 평균이 4.0에서 5.5로 오른 예시 그래프">
+            <line x1="10" y1="80" x2="210" y2="80" stroke="#d5dce6"/>
+            <polyline id="tline" points="20,62 110,46 200,28" fill="none" stroke="#f3791f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="220" stroke-dashoffset="220"/>
+            <g fill="#0f2340" font-size="10" font-family="S-CoreDream, sans-serif"><circle cx="20" cy="62" r="4"/><circle cx="110" cy="46" r="4"/><circle cx="200" cy="28" r="5" fill="#f3791f"/><text x="12" y="76">1월</text><text x="102" y="60">2월</text><text x="186" y="44">3월</text></g>
+          </svg>
+          <p id="rep-cap"><b>네 영역 평균 4.0 → 5.5</b><br>다음 달 목표와 코치 의견, 분기별 모의고사 결과가 함께 나갑니다.</p>
+        </div>
+        <p class="foot-note">실제 리포트 모양과 숫자는 학생마다 다릅니다. 이 화면은 설명을 위한 예시입니다.</p>
+      </figure>
+    </div>
+  </section>
+
+  <section class="band" aria-label="모두의음악 학생과 코치">
+    <img src="/img/group.jpg" alt="모두의음악 학생과 코치들이 공연장 무대에 모여 찍은 단체 사진">
+    <div class="cap"><div class="wrap"><p>학생이 아닌, 뮤지션으로 시작합니다.</p><small>버클리음대 동문이 설립한 학원, 홍대뮤지션센터와 광명뮤지션센터</small></div></div>
+  </section>
+
+  <section class="sec white" id="how" aria-labelledby="how-h">
+    <div class="wrap">
+      <div class="sec-h"><h2 id="how-h">감이 아니라 기록으로 이끕니다</h2><p>처음 상담부터 입시까지, 학부모님이 받아 보시는 것이 단계마다 정해져 있습니다.</p></div>
+      <ol class="flow">
+        <li><h3>진단</h3><p>레이팅 테스트로 네 영역의 지금 위치를 1~10단계로 확인합니다.</p><span class="get">레이팅 결과와 입시 가능성 리포트</span></li>
+        <li><h3>계획</h3><p>목표 학교와 실기 일정에서 거꾸로 계산해 커리큘럼을 짭니다. 코어뮤직 4과목이 바탕입니다.</p><span class="get">맞춤 커리큘럼</span></li>
+        <li><h3>추적</h3><p>매달 무엇이 늘었고 무엇이 남았는지 숫자로 보여 드립니다.</p><span class="get">월간 리포트, 분기별 모의고사</span></li>
+        <li><h3>결과</h3><p>예고, 대학, 해외 음대 입시와 공연 무대로 이어집니다.</p><span class="get">입시 전략과 무대 경험</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="sec" id="proof" aria-labelledby="proof-h">
+    <div class="wrap">
+      <div class="sec-h"><h2 id="proof-h">숫자로 말씀드립니다</h2><p>모두의음악이 쌓아 온 것들입니다.</p></div>
+      <div class="proof">
+        <div class="stat big"><div><div class="v">43<small>%</small></div><div class="k">상위권 대학 합격률</div><div class="s">2025년 합격 기준</div></div>
+          <div class="list"><span>서울예대</span><span>한양대</span><span>호원대</span><span>홍익대</span><span>동아방송예술대</span><span>서경대</span><span>백석대</span><span>동덕여대</span><span>경희대</span><span>버클리음대</span></div></div>
+        <div class="stat"><div class="v">220<small>권+</small></div><div class="k">자체 교재</div><div class="s">코어뮤직 4과목과 전공 실기</div></div>
+        <div class="stat"><div class="v">4,400<small>개+</small></div><div class="k">학습용 영상 클립</div><div class="s">집에서 다시 보는 강의</div></div>
+        <div class="stat"><div class="v">10<small>년+</small></div><div class="k">코치 평균 경력</div><div class="s">교수 추천으로 임용</div></div>
+        <div class="stat"><div class="v">40<small>%+</small></div><div class="k">해외 명문대 출신 코치</div><div class="s">버클리, NYU, USC 등</div></div>
+      </div>
+    </div>
+    <div class="wrap ph"><div><h3>최근 합격 소식</h3><p>2027학년도 예고·대학, 2026학년도 대학·유학. 학생 이름은 가려서 싣습니다.</p></div><div class="arrows"><button type="button" data-scroll="#posters" data-dir="-1" aria-label="앞으로">‹</button><button type="button" data-scroll="#posters" data-dir="1" aria-label="뒤로">›</button></div></div>
+    <div class="hscroll posters" id="posters">
+      <img src="/img/p27a.jpg" alt="2027 서울예술대학교 합격"><img src="/img/p27b.jpg" alt="2027 서울공연예술고등학교 합격"><img src="/img/p27c.jpg" alt="2027 서울실용음악고등학교 합격"><img src="/img/p27d.jpg" alt="2027 한림예술고등학교 합격"><img src="/img/sch1.jpg" alt="2026 버클리음대 피아노 전공 전액 장학금 최종 합격"><img src="/img/sch2.jpg" alt="2026 MI 장학금 최종 합격"><img src="/img/p26a.jpg" alt="2026 정시 최종 합격 베이스 전공"><img src="/img/p26b.jpg" alt="2026 수시 최종 합격 피아노 전공"><img src="/img/p26c.jpg" alt="2026 정시 최종 합격 베이스 전공"><img src="/img/p26d.jpg" alt="2026 최종 합격 보컬 전공"><img src="/img/p26e.jpg" alt="2026 수시 최종 합격 드럼 전공">
+    </div>
+  </section>
+
+  <section class="sec white" id="goals" aria-labelledby="goals-h">
+    <div class="wrap">
+      <div class="sec-h"><h2 id="goals-h">어떤 목표로 찾아오셨나요?</h2><p>목표마다 준비하는 순서가 다릅니다. 해당하는 것을 눌러 보세요.</p></div>
+      <div class="goals">
+        <div class="tabs" role="tablist" aria-label="목표" id="tabs"></div>
+        <div class="panel" id="panel" role="tabpanel" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="coach" aria-labelledby="coach-h">
+    <div class="wrap">
+      <div class="coach">
+        <div class="sec-h"><h2 id="coach-h">아이를 맡기실 코치를<br>먼저 보여 드립니다</h2><p>평균 경력 10년 이상, 교수 추천으로 임용합니다. 전공 실력에 더해 교재와 수업을 함께 만드는 코치들입니다.</p>
+          <div class="links"><a class="btn line sm" href="https://www.modu-music.com/133">기악 코치</a><a class="btn line sm" href="https://www.modu-music.com/134">보컬 코치</a><a class="btn line sm" href="https://www.modu-music.com/135">미디·작곡 코치</a></div></div>
+        <div class="faces" aria-label="모두의음악 코치 사진"><img src="/img/c1.jpg" alt=""><img src="/img/c2.jpg" alt=""><img src="/img/c3.jpg" alt=""><img src="/img/c4.jpg" alt=""><img src="/img/c5.jpg" alt=""><img src="/img/c6.jpg" alt=""><img src="/img/c7.jpg" alt=""><img src="/img/c8.jpg" alt=""><img src="/img/c9.jpg" alt=""><img src="/img/c10.jpg" alt=""></div>
+      </div>
+      <div class="unis"><h3>코치진 출신 학교</h3><p>모두의음악 코치들이 공부한 학교입니다.</p>
+        <div class="uni-row"><figure><img src="/img/u_berklee.jpg" alt="버클리음대"><figcaption>버클리음대</figcaption></figure><figure><img src="/img/u_nyu.jpg" alt="뉴욕대"><figcaption>NYU</figcaption></figure><figure><img src="/img/u_usc.jpg" alt="USC"><figcaption>USC</figcaption></figure><figure><img src="/img/u_seoularts.jpg" alt="서울예대"><figcaption>서울예대</figcaption></figure><figure><img src="/img/u_hanyang.jpg" alt="한양대"><figcaption>한양대</figcaption></figure><figure><img src="/img/u_dima.jpg" alt="동아방송예술대"><figcaption>동아방송예대</figcaption></figure><figure><img src="/img/u_howon.jpg" alt="호원대"><figcaption>호원대</figcaption></figure><figure><img src="/img/u_seokyeong.jpg" alt="서경대"><figcaption>서경대</figcaption></figure></div></div>
+      <div class="home">
+        <article class="svc"><span class="k">수업 뒤 복습</span><h3>모두온라인</h3><p>재원생은 코어뮤직 강의를 집에서 다시 보고, 통과 테스트로 이해했는지 확인합니다.</p><div class="acts"><a class="btn line sm" href="https://modu-music.liveklass.com/">모두온라인</a></div></article>
+        <article class="svc"><span class="k">매일 연습 기록</span><h3>모두플레이</h3><p>학원 악보와 반주로 연습하고, 연습한 날과 시간이 기록되어 코치가 함께 봅니다.</p><div class="acts"><a class="btn line sm" href="https://play.modu-music.com/">모두플레이</a></div></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec apply-sec" id="apply" aria-labelledby="apply-h">
+    <div class="wrap apply">
+      <div>
+        <div class="sec-h"><h2 id="apply-h">첫 리포트는 무료입니다</h2><p>예약제로 30분 이내에 끝납니다. 등록하지 않으셔도 결과는 그대로 드립니다.</p></div>
+        <ol class="gets"><li>4개 전공 영역 전체 진단 (실기·청음·이론·예술성)</li><li>예고·대학·유학 입시 가능성 리포트</li><li>현재 실력 맞춤 커리큘럼 1차 제안</li><li>비용 0원, 등록 의무 없음</li></ol>
+        <div class="camps">
+          <a href="tel:0269541988"><div>홍대뮤지션센터<small>홍대입구역 6·8번 출구 도보 5분</small></div><span>02-6954-1988</span></a>
+          <a href="tel:0226857888"><div>광명뮤지션센터<small>광명사거리역 1번 출구 도보 1분</small></div><span>02-2685-7888</span></a>
+        </div>
+        <p class="hours">예약 가능 시간: 월~금 오후 1시~밤 10시, 토 오후 1시~저녁 8시 (두 캠퍼스 같음)</p>
+      </div>
+      <div class="formcard">
+        <h3>레이팅 테스트 신청</h3>
+        <form class="form" data-demo>
+          <div class="row"><div><label for="b-name">학생 이름</label><input id="b-name" autocomplete="name" required></div>
+            <div><label for="b-grade">학년</label><select id="b-grade" required><option value="">고르기</option><option>초등학생</option><option>중1</option><option>중2</option><option>중3</option><option>고1</option><option>고2</option><option>고3</option><option>졸업·성인</option></select></div></div>
+          <div class="row"><div><label for="b-major">희망 전공</label><select id="b-major" required><option value="">고르기</option><option>보컬</option><option>피아노</option><option>기타</option><option>베이스</option><option>드럼</option><option>작곡·미디</option><option>싱어송라이터</option><option>아직 모르겠어요</option></select></div>
+            <div><label for="b-campus">희망 캠퍼스</label><select id="b-campus" required><option value="">고르기</option><option>홍대뮤지션센터</option><option>광명뮤지션센터</option><option>어디든 괜찮아요</option></select></div></div>
+          <div><label for="b-tel">연락처</label><input id="b-tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="010-0000-0000" required></div>
+          <div class="agree"><label><input type="checkbox" id="b-agree" required> 개인정보 수집·이용에 동의합니다 (필수)</label><details><summary>자세히 보기</summary>수집 항목, 이용 목적, 보유 기간은 지금 사이트의 동의 문구를 그대로 옮겨 넣습니다.</details></div>
+          <button class="btn go submit" type="submit">레이팅 테스트 신청하기</button>
+          <p class="msg" role="status"></p>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap cols">
+    <div>
+      <img src="/img/logo-dark.png" alt="모두의음악 MODU MUSIC" width="77" height="32">
+      <p>광명뮤지션센터 · 대표 오지영 · 사업자번호 617-97-60223 · 학원 번호 광명점 제 1587 호<br>경기도 광명시 광명로 913-1 3층 · Tel 02-2685-7888 · Fax 02-2685-7883</p>
+      <p>홍대뮤지션센터 · 대표 김동연 · 사업자번호 189-93-02303 · 학원 번호 홍대점 제02202500046 호<br>서울시 마포구 서강로9길 55 서문빌딩 6층 · Tel 02-6954-1988 · Fax 02-2685-7883</p>
+      <p>Email contact@modu-music.com</p>
+    </div>
+    <div class="quick"><a href="https://modu-music.liveklass.com/">모두온라인</a><a href="https://play.modu-music.com/">모두플레이</a><a href="http://pf.kakao.com/_rxlTIj/chat">카카오톡 채널</a></div>
+  </div>
+</footer>
+
+<div class="mbar" aria-label="빠른 연락"><a href="http://pf.kakao.com/_rxlTIj/chat">카톡</a><button type="button" id="callBtn" aria-expanded="false" aria-controls="callsheet">전화</button><a class="go" href="#apply">무료 레이팅 테스트</a></div>
+<div class="callsheet" id="callsheet" hidden><a href="tel:0269541988">홍대뮤지션센터 <span>02-6954-1988</span></a><a href="tel:0226857888">광명뮤지션센터 <span>02-2685-7888</span></a></div>
+
+<script src="/assets/common.js"></script>
+<script>
+(function(){
+  // 리포트 예시: [영역, 지금 단계, 3개월 전보다]
+  var A=[['실기',6,1],['청음',5,2],['이론',4,1],['예술성',7,2]], box=document.getElementById('areas')
+  box.innerHTML=A.map(function(a){return '<div class="area"><span class="nm">'+a[0]+'</span><div class="segs">'+'<i></i>'.repeat(10)+'</div><span class="lv">0<small>단계</small></span><span class="d">+'+a[2]+'</span></div>'}).join('')
+  onSeen(box,function(now){
+    A.forEach(function(a,ci){var row=box.children[ci],segs=row.querySelectorAll('.segs i'),lv=row.querySelector('.lv')
+      for(var k=1;k<=a[1];k++)(function(k){var draw=function(){segs.forEach(function(s,i){s.className=(i<k?'on':'')+(i===k-1?' top':'')});lv.innerHTML=k+'<small>단계</small>'};now?draw():setTimeout(draw,200+ci*120+k*70)})(k)})
+    var t=document.getElementById('tline');t.style.transition=now?'none':'stroke-dashoffset 1.4s ease .9s';t.style.strokeDashoffset=0
+  },.3)
+
+  // 목표별
+  var keys=['uni','art','abroad','hobby','unsure'],tabs=document.getElementById('tabs'),panel=document.getElementById('panel')
+  tabs.innerHTML=keys.map(function(k){return '<button role="tab" id="t-'+k+'" aria-controls="panel" aria-selected="false">'+GOALS[k].t+(k==='uni'||k==='art'?' 입시':'')+'</button>'}).join('')
+  function show(k){var g=GOALS[k];[].forEach.call(tabs.children,function(b){b.setAttribute('aria-selected',b.id==='t-'+k)});panel.setAttribute('aria-labelledby','t-'+k)
+    panel.innerHTML='<h3>'+g.h+'</h3><p class="b">'+g.b+'</p><dl>'+g.f.map(function(x){return '<div><dt>'+x[0]+'</dt><dd>'+x[1]+'</dd></div>'}).join('')+'</dl>'+(g.p?'<p class="pr">'+g.p+'</p>':'')+'<a class="btn go" href="#apply">'+g.a+'</a>'}
+  ;[].forEach.call(tabs.children,function(b,i){b.onclick=function(){show(b.id.slice(2))};b.onkeydown=function(e){var f=e.key==='ArrowDown'||e.key==='ArrowRight',bk=e.key==='ArrowUp'||e.key==='ArrowLeft';if(f||bk){e.preventDefault();var n=tabs.children[(i+(f?1:keys.length-1))%keys.length];n.focus();n.click()}}})
+  show('uni')
+})()
+</script>
+</body>
+</html>
