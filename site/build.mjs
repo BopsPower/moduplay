@@ -24,7 +24,7 @@ export const NAV = [
   { key: 'news', label: '소식', href: '/news-01', items: [
     ['MODA 소식', '/news-01'], ['공연 소식', '/news-02'], ['이모저모', '/news-03']] },
 ]
-const MINE = [['모두온라인', 'https://modu-music.liveklass.com/', '/moduonline'], ['모두플레이', 'https://play.modu-music.com/', '/moduplay']]
+const MINE = [['온라인 레슨', 'https://www.modumak.co.kr/', '', '전공·취미 누구나 배우는 모두의음악 온라인 레슨 (재원생 무료)'], ['모두온라인', 'https://modu-music.liveklass.com/', '/moduonline', '전공생 특화 온라인 강의'], ['모두플레이', 'https://play.modu-music.com/', '/moduplay', '재원생 연습 앱']]
 
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 const read = p => fs.readFileSync(p, 'utf8')
@@ -155,7 +155,7 @@ function render(file, rawText) {
     title: esc(meta.title), desc: esc(meta.desc || ''), canonical, path: meta.path,
     ogimage: meta.og ? (meta.ogabs ? meta.og : SITE + meta.og) : SITE + '/img/og.jpg',
     bodyclass: meta.bodyclass || '', nav: navHtml(meta.nav), mnav: navHtml(meta.nav, true),
-    mine: MINE.map(([t, h]) => `<a href="${h}">${t}</a>`).join(''),
+    mine: MINE.map(([t, h, , tip]) => `<a href="${h}" title="${tip}">${t}</a>`).join(''),
     head: (meta.head || '') + ldHtml, crumbs: crumbs(meta),
   }
   // 본문 안의 {{crumbs}} 같은 자리도 먼저 채움 (본문을 틀에 넣은 뒤에는 다시 안 훑음)
