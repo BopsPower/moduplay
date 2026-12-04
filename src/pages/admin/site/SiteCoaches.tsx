@@ -48,7 +48,7 @@ export default function SiteCoaches() {
         </div>
         <input type="search" placeholder="이름·소개로 찾기" value={q} onChange={e => setQ(e.target.value)} style={{ ...box, maxWidth: 240 }} aria-label="코치 찾기" />
       </div>
-      {filtered && <p className="muted" style={{ margin: 0, fontSize: 13 }}>거른 목록 안에서 화살표를 누르면 바로 옆 코치와 순서를 바꿔요.</p>}
+      <p className="muted" style={{ margin: 0, fontSize: 13 }}>← → 는 코치 페이지에 나오는 순서예요. '홈 첫 화면 N번째'는 홈의 대표 코치 12명 칸에 나오는 순서로, 코치를 눌러 바꿔요.{filtered && ' 거른 목록에서는 바로 옆 코치와 자리를 바꿔요.'}</p>
       {rows === null ? <p className="muted">불러오는 중…</p> : (
         <ul className="cc-grid">
           {list.map((c, i) => (
@@ -59,7 +59,7 @@ export default function SiteCoaches() {
                   <small>{c.majors.map(m => m === '미디' ? '미디·작곡' : m).join(' · ')}</small>
                   <b>{c.name}</b>
                   <span className="pills">
-                    {c.featured != null && <span className="pill" style={{ background: 'var(--accent-soft)', color: 'var(--accent-deep)' }}>홈 {c.featured}</span>}
+                    {c.featured != null && <span className="pill" title={`홈 첫 화면 '뮤지션 코치'에 ${c.featured}번째로 나와요`} style={{ background: 'var(--accent-soft)', color: 'var(--accent-deep)' }}>홈 첫 화면 {c.featured}번째</span>}
                     {c.status === 'hidden' && <span className="pill">숨김</span>}
                   </span>
                 </span>
