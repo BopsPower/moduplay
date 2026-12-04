@@ -53,8 +53,9 @@ const BERKLEE = c => c.creds.concat(c.tag || '').some(x => /버클리|Berklee/.t
 const inGroup = (c, g) => !g || c.majors.some(m => (GROUPS[g] || [g]).includes(m))
 function coachStats(opts) {
   const list = COACHES.filter(c => inGroup(c, opts.group))
-  const per = (GROUPS[opts.group] || []).length > 1 ? GROUPS[opts.group].map(m => `${m} ${list.filter(c => c.majors.includes(m)).length}`).join(' · ') : ''
-  return `<div class="visit"><div><span>${esc(opts.label ? opts.label + ' 코치' : '코치')}</span><b>${list.length}명</b>${per ? `<small>${per}</small>` : ''}</div><div><span>코치의 무대</span><b><a href="/performance-videos">공연 영상</a></b><small>지금도 연주하는 뮤지션</small></div><div><span>수업 방식</span><b>1:1 메인코칭</b><small>서브코칭 · 전공랩 · 앙상블</small></div><div><span>평가</span><b>월말·분기별 성장평가</b><small>뮤지션 레벨 1~10</small></div></div>`
+  // 코치 수는 적지 않음 (원장님 2026-12-04: 대형 학원에 비해 알려서 좋을 게 없음) — 맡는 악기만
+  const per = (GROUPS[opts.group] || []).length > 1 ? GROUPS[opts.group].filter(m => list.some(c => c.majors.includes(m))).join(' · ') : ''
+  return `<div class="visit"><div><span>${esc(opts.label ? opts.label + ' 코치' : '코치')}</span><b>교수 추천 임용</b><small>${per || '평균 경력 10년 이상'}</small></div><div><span>코치의 무대</span><b><a href="/performance-videos">공연 영상</a></b><small>지금도 연주하는 뮤지션</small></div><div><span>수업 방식</span><b>1:1 메인코칭</b><small>서브코칭 · 전공랩 · 앙상블</small></div><div><span>평가</span><b>월말·분기별 성장평가</b><small>뮤지션 레벨 1~10</small></div></div>`
 }
 function coachLd(g) {
   const list = COACHES.filter(c => inGroup(c, g))
@@ -138,7 +139,7 @@ function majorPage(m) {
     ld: { '@context': 'https://schema.org', '@type': 'Course', name: `${m.name} 전공 1:1 레슨`, description: m.desc, inLanguage: 'ko', provider: { '@type': 'EducationalOrganization', name: '모두의음악 버클리음대동문 실용음악학원', url: SITE + '/' } } }
   const plan = [['메인코칭', g.main], ['서브코칭', g.sub.join(' · ')], ['코어뮤직', CORE], ['전공랩', '전공 단체 수업'], ['앙상블', '장르별·수준별'], ['특별 프로그램', '마스터클래스 · 방학특강']]
   const coachSec = coaches.length
-    ? `<section class="chap" id="coaches" aria-labelledby="mj-c"><div class="wrap"><div class="chap-h"><span class="no">코치</span><h2 id="mj-c">${esc(m.name)}<br>코치 ${coaches.length}명</h2><p>사진을 누르면 코치의 경력과 영상을 크게 볼 수 있습니다. 어떤 코치와 맞을지는 상담에서 목표와 일정을 듣고 함께 정합니다.</p></div><div><div class="coach-wall">${coachCards({ major: m.coach[0], detail: true, max: '1' })}</div></div></div></section>`
+    ? `<section class="chap" id="coaches" aria-labelledby="mj-c"><div class="wrap"><div class="chap-h"><span class="no">코치</span><h2 id="mj-c">${esc(m.name)}<br>코치</h2><p>사진을 누르면 코치의 경력과 영상을 크게 볼 수 있습니다. 어떤 코치와 맞을지는 상담에서 목표와 일정을 듣고 함께 정합니다.</p></div><div><div class="coach-wall">${coachCards({ major: m.coach[0], detail: true, max: '1' })}</div></div></div></section>`
     : `<section class="chap" id="coaches" aria-labelledby="mj-c"><div class="wrap"><div class="chap-h"><span class="no">코치</span><h2 id="mj-c">${esc(m.name)}<br>코치</h2><p>보컬과 작곡, 두 분야의 코치가 함께 가르칩니다. 어떤 코치와 맞을지는 상담에서 목표와 일정을 듣고 함께 정합니다.</p></div><div class="mj-links">${(m.coachLinks || []).map(([t, h]) => `<a class="btn ln" href="${h}">${esc(t)} 보기</a>`).join('')}</div></div></section>`
   const succSec = succ.length ? `<section class="chap stone" aria-labelledby="mj-s"><div class="wrap"><div class="chap-h"><span class="no">합격 영상</span><h2 id="mj-s">먼저 걸어간<br>${esc(m.name)} 학생들</h2><p>학생 이름은 가렸습니다.</p><div class="coach-more"><a class="btn ln sm" href="/student-success-videos">합격 영상 전체</a></div></div><div class="vcs">${vcards(succ.slice(0, 6))}</div></div></section>` : ''
   const perfSec = perf.length ? `<section class="chap" aria-labelledby="mj-p"><div class="wrap"><div class="chap-h"><span class="no">코치의 무대</span><h2 id="mj-p">가르치는 사람이<br>먼저 무대에 섭니다</h2></div><div class="vcs">${vcards(perf)}</div></div></section>` : ''
