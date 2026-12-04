@@ -9,6 +9,9 @@ import { supabase } from './supabase'
 export const SITE = 'https://modu-site-nu.vercel.app'
 // 예전 글·코치 사진은 사이트 안 주소(/img/m/…) → 관리 화면에서 보여 줄 때 사이트 주소를 붙임
 export const siteImg = (u: string) => (!u ? '' : /^https?:\/\//.test(u) ? u : SITE + (u.startsWith('/') ? u : '/' + u))
+// 목록용 작은 사진(가로 480px): /img/m/x → /img/t/x, 여기서 올린 사진은 x_t.jpg (사이트 build.mjs thumb 와 같은 규칙)
+export const siteThumb = (u: string) => !u ? '' : u.startsWith('/img/m/') ? siteImg('/img/t/' + u.slice(7))
+  : /\/storage\/v1\/object\/public\/site-media\/.+\.(jpe?g|png|webp)$/i.test(u) ? u.replace(/\.(jpe?g|png|webp)$/i, '_t.jpg') : siteImg(u)
 
 export const BOARDS: [string, string][] = [['news-01', 'MODA 소식'], ['news-02', '공연 소식'], ['news-03', '이모저모']]
 export const BOARD_NAME = Object.fromEntries(BOARDS) as Record<string, string>
@@ -36,20 +39,20 @@ export function ytId(s: string) {
 }
 
 // ── 사진 올리기: 가로 1600px까지 줄여 JPEG로 (투명한 작은 PNG·GIF는 그대로)
-async function shrink(file: File): Promise<Blob> {
+async function shrink(file: File, max = 1600): Promise<Blob> {
   if (file.type === 'image/gif') return file
-  if (file.type === 'image/png' && file.size < 600_000) return file
+  if (max === 1600 && file.type === 'image/png' && file.size < 600_000) return file
   let bmp: ImageBitmap | null = null
   try { bmp = await createImageBitmap(file, { imageOrientation: 'from-image' } as ImageBitmapOptions) } catch { bmp = null }
   if (!bmp) return file
-  const scale = Math.min(1, 1600 / bmp.width)
+  const scale = Math.min(1, max / bmp.width)
   const w = Math.round(bmp.width * scale), h = Math.round(bmp.height * scale)
   const c = document.createElement('canvas'); c.width = w; c.height = h
   const ctx = c.getContext('2d')!
   ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h)
   ctx.drawImage(bmp, 0, 0, w, h)
-  const out = await new Promise<Blob | null>(r => c.toBlob(r, 'image/jpeg', 0.84))
-  return out && out.size < file.size ? out : file
+  const out = await new Promise<Blob | null>(r => c.toBlob(r, 'image/jpeg', max === 1600 ? 0.84 : 0.78))
+  return out && (max !== 1600 || out.size < file.size) ? out : file
 }
 export async function uploadImage(file: File, folder: 'posts' | 'coaches' | 'banners'): Promise<string> {
   if (!/^image\/(jpeg|png|webp|gif)$/.test(file.type)) throw new Error('JPG·PNG·WEBP·GIF 사진만 올릴 수 있어요')
@@ -60,6 +63,11 @@ export async function uploadImage(file: File, folder: 'posts' | 'coaches' | 'ban
   const path = `${folder}/${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, '0')}/${crypto.randomUUID()}.${ext}`
   const { error } = await supabase.storage.from('site-media').upload(path, blob, { contentType: blob.type || 'image/jpeg', cacheControl: '31536000', upsert: false })
   if (error) throw new Error(error.message)
+  // 목록용 작은 사진도 함께 (실패해도 원본은 그대로 씀 — 사이트가 작은 사진을 못 찾으면 빈칸이 되므로 원본으로 대신 올림)
+  if (ext !== 'gif') {
+    const small = await shrink(file, 480).catch(() => blob)
+    await supabase.storage.from('site-media').upload(path.replace(/\.\w+$/, '_t.jpg'), small.type === 'image/jpeg' ? small : blob, { contentType: 'image/jpeg', cacheControl: '31536000', upsert: true })
+  }
   return supabase.storage.from('site-media').getPublicUrl(path).data.publicUrl
 }
 

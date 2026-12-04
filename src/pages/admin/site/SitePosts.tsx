@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import SiteFrame from './SiteFrame'
 import { supabase } from '../../../lib/supabase'
-import { BOARDS, BOARD_NAME, box, day, siteImg } from '../../../lib/siteCms'
+import { BOARDS, BOARD_NAME, box, day, siteThumb } from '../../../lib/siteCms'
 
 type Row = { id: number; board: string; title: string; images: string[]; youtube: string[]; notice: boolean; status: 'public' | 'hidden' | 'draft'; published_at: string; updated_at: string }
 const ST: [Row['status'] | 'all', string][] = [['all', '전체'], ['public', '공개'], ['draft', '임시저장'], ['hidden', '숨김']]
@@ -57,7 +57,7 @@ export default function SitePosts() {
         <div className="card sa-table">
           {list.slice(0, shown).map(r => (
             <Link key={r.id} to={`/admin/site/posts/${r.id}`} className="sa-row">
-              <span className="th">{r.images[0] ? <img src={siteImg(r.images[0])} alt="" loading="lazy" /> : r.youtube[0] ? <img src={`https://i.ytimg.com/vi/${r.youtube[0]}/mqdefault.jpg`} alt="" loading="lazy" /> : null}</span>
+              <span className="th">{r.images[0] ? <img src={siteThumb(r.images[0])} alt="" loading="lazy" /> : r.youtube[0] ? <img src={`https://i.ytimg.com/vi/${r.youtube[0]}/mqdefault.jpg`} alt="" loading="lazy" /> : null}</span>
               <span className="tx">
                 <b>{r.notice && <span className="pill" style={{ marginRight: 6, background: 'var(--accent-soft)', color: 'var(--accent-deep)' }}>공지</span>}{r.title}</b>
                 <small>{BOARD_NAME[r.board]} · {day(r.published_at)} · 사진 {r.images.length}{r.youtube.length ? ` · 영상 ${r.youtube.length}` : ''}</small>

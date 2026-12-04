@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { siteImg, uploadImage } from '../../../lib/siteCms'
+import { siteImg, siteThumb, uploadImage } from '../../../lib/siteCms'
 
 // 사진 여러 장: 올리기(여러 장 한 번에·끌어다 놓기) · 순서 바꾸기 · 대표로 · 빼기. 첫 장이 대표 사진
 export default function ImagePicker({ value, onChange, folder, max = 40, hint }: {
@@ -33,7 +33,7 @@ export default function ImagePicker({ value, onChange, folder, max = 40, hint }:
         <ul className="ip-grid">
           {value.map((u, i) => (
             <li key={u + i} className={i === 0 ? 'main' : ''}>
-              <img src={siteImg(u)} alt={`사진 ${i + 1}`} loading="lazy" />
+              <img src={siteThumb(u)} alt={`사진 ${i + 1}`} loading="lazy" onError={e => { const t = e.currentTarget; if (t.src !== siteImg(u)) t.src = siteImg(u) }} />
               {i === 0 && <span className="ip-tag">대표</span>}
               <div className="ip-acts">
                 <button type="button" onClick={() => move(i, -1)} disabled={i === 0} aria-label="앞으로">←</button>

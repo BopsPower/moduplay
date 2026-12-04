@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import SiteFrame from './SiteFrame'
 import { supabase } from '../../../lib/supabase'
 import { say } from '../../../lib/dialog'
-import { COACH_MAJORS, box, queueRebuild, siteImg } from '../../../lib/siteCms'
+import { COACH_MAJORS, box, queueRebuild, siteThumb } from '../../../lib/siteCms'
 
 type C = { id: string; name: string; en: string; majors: string[]; tag: string; creds: string[]; photos: string[]; featured: number | null; sort: number; status: 'public' | 'hidden' }
 
@@ -54,7 +54,7 @@ export default function SiteCoaches() {
           {list.map((c, i) => (
             <li key={c.id} className={c.status === 'hidden' ? 'off' : ''}>
               <Link to={`/admin/site/coaches/${c.id}`} className="cc-card">
-                <span className="ph">{c.photos[0] ? <img src={siteImg(c.photos[0])} alt="" loading="lazy" /> : <span className="mono">{c.name.slice(-2)}</span>}</span>
+                <span className="ph">{c.photos[0] ? <img src={siteThumb(c.photos[0])} alt="" loading="lazy" /> : <span className="mono">{c.name.slice(-2)}</span>}</span>
                 <span className="tx">
                   <small>{c.majors.map(m => m === '미디' ? '미디·작곡' : m).join(' · ')}</small>
                   <b>{c.name}</b>

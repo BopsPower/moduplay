@@ -26,6 +26,8 @@ export const NAV = [
 ]
 const MINE = [['온라인 레슨', 'https://www.modumak.co.kr/', '', '전공·취미 누구나 배우는 모두의음악 온라인 레슨 (재원생 무료)'], ['모두온라인', 'https://modu-music.liveklass.com/', '/moduonline', '전공생 특화 온라인 강의'], ['모두플레이', 'https://play.modu-music.com/', '/moduplay', '재원생 연습 앱']]
 
+// 작은 사진(가로 480px): 목록·카드에는 이걸 씀. /img/m/x → /img/t/x, 관리 화면에서 올린 사진은 올릴 때 함께 만든 x_t.jpg
+const thumb = u => !u ? u : u.startsWith('/img/m/') ? '/img/t/' + u.slice(7) : /\/storage\/v1\/object\/public\/site-media\/.+\.(jpe?g|png|webp)$/i.test(u) ? u.replace(/\.(jpe?g|png|webp)$/i, '_t.jpg') : u
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 const read = p => fs.readFileSync(p, 'utf8')
 // 학원 DB(Supabase) 읽기 — 관리 화면(모두플레이 /admin/site/*)에서 '공개'한 것만 보임. 못 읽으면 src/data/*.json 을 씀
@@ -68,7 +70,7 @@ function coachCards(opts) {
     const role = c.majors.join(' · ')
     // 사진: img/coaches(따로 받은 것) 먼저, 없으면 src (아임웹에서 옮겨 온 /img/m/…)
     const src = c.photo ? `/img/coaches/${c.photo}` : (c.src && c.src[0]) || ''
-    const ph = src ? `<img src="${src}" alt="모두의음악 ${esc(role)} 코치 ${esc(c.name)}" loading="lazy" width="420" height="525">` : `<span class="mono" aria-hidden="true">${esc(c.name.replace(/[^가-힣]/g, '').slice(-2))}</span>`
+    const ph = src ? `<img src="${thumb(src)}" alt=""모두의음악 ${esc(role)} 코치 ${esc(c.name)}" loading="lazy" width="420" height="525">` : `<span class="mono" aria-hidden="true">${esc(c.name.replace(/[^가-힣]/g, '').slice(-2))}</span>`
     const head = opts.detail ? (c.tag || '') : (c.tag || c.creds[0] || '')
     const more = opts.detail ? `<ul class="creds">${c.creds.slice(0, opts.max ? Number(opts.max) : 9).map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''
     const badge = BERKLEE(c) ? '<span class="bk">버클리음대</span>' : ''
@@ -77,7 +79,7 @@ function coachCards(opts) {
   }).join('')
 }
 function faces() {
-  return COACHES.map(c => { const src = c.photo ? `/img/coaches/${c.photo}` : (c.src && c.src[0]) || ''; return src ? `<a href="/${{'보컬':'134','미디':'135'}[c.majors[0]] || '133'}#${c.id}" title="${esc(c.name)} · ${esc(c.majors.join(' · '))}"><img src="${src}" alt="${esc(c.name)} 코치" loading="lazy" width="80" height="80"></a>` : '' }).join('')
+  return COACHES.map(c => { const src = c.photo ? `/img/coaches/${c.photo}` : (c.src && c.src[0]) || ''; return src ? `<a href="/${{'보컬':'134','미디':'135'}[c.majors[0]] || '133'}#${c.id}" title="${esc(c.name)} · ${esc(c.majors.join(' · '))}"><img src="${thumb(src)}" alt="${esc(c.name)} 코치" loading="lazy" width="80" height="80"></a>` : '' }).join('')
 }
 const COUNT = { coaches: COACHES.length }
 
@@ -181,7 +183,7 @@ const BOARDS = { 'news-01': 'MODA 소식', 'news-02': '공연 소식', 'news-03'
 const ymd = d => (d || '').slice(0, 10).replace(/-/g, '.')
 function postCards(opts) {
   const list = POSTS.filter(p => p.b === opts.board)
-  return `<!-- posts:${POSTS_SRC} coaches:${COACHES_SRC} -->` + list.map((p, i) => `<a class="pc${p.notice ? ' notice' : ''}" href="/${p.b}/${p.id}"${i >= 24 ? ' data-more hidden' : ''}><span class="th">${p.imgs[0] ? `<img src="${esc(p.imgs[0])}" alt="" loading="lazy">` : ''}</span><span class="tx">${p.notice ? '<span class="nt">공지</span>' : ''}<b>${esc(p.title)}</b><small>${ymd(p.date)}</small></span></a>`).join('')
+  return `<!-- posts:${POSTS_SRC} coaches:${COACHES_SRC} -->` + list.map((p, i) => `<a class="pc${p.notice ? ' notice' : ''}" href="/${p.b}/${p.id}"${i >= 24 ? ' data-more hidden' : ''}><span class="th">${p.imgs[0] ? `<img src="${esc(thumb(p.imgs[0]))}" alt="" loading="lazy">` : ''}</span><span class="tx">${p.notice ? '<span class="nt">공지</span>' : ''}<b>${esc(p.title)}</b><small>${ymd(p.date)}</small></span></a>`).join('')
 }
 function postMore(opts) {
   const n = POSTS.filter(p => p.b === opts.board).length
@@ -192,7 +194,7 @@ function postMore(opts) {
 const FAC = fs.existsSync(path.join(SRC, 'data', 'facilities.json')) ? JSON.parse(read(path.join(SRC, 'data', 'facilities.json'))) : {}
 function rooms(opts) {
   const c = FAC[opts.campus]; if (!c) return ''
-  return c.rooms.map(r => `<button type="button" class="room" data-gallery='${esc(JSON.stringify(r.imgs))}' data-title="${esc(c.name + ' ' + r.name)}"><img src="${r.imgs[0]}" alt="모두의음악 ${esc(c.name)} ${esc(r.name)}" loading="lazy"><span class="nm">${esc(r.name)}</span>${r.imgs.length > 1 ? `<span class="n">사진 ${r.imgs.length}장</span>` : ''}</button>`).join('')
+  return c.rooms.map(r => `<button type="button" class="room" data-gallery='${esc(JSON.stringify(r.imgs))}' data-title="${esc(c.name + ' ' + r.name)}"><img src="${thumb(r.imgs[0])}" alt="모두의음악 ${esc(c.name)} ${esc(r.name)}" loading="lazy"><span class="nm">${esc(r.name)}</span>${r.imgs.length > 1 ? `<span class="n">사진 ${r.imgs.length}장</span>` : ''}</button>`).join('')
 }
 
 function partials(html, depth = 0) {

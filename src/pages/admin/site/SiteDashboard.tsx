@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import SiteFrame from './SiteFrame'
 import { supabase } from '../../../lib/supabase'
-import { BOARD_NAME, SITE, day, dayTime, siteImg } from '../../../lib/siteCms'
+import { BOARD_NAME, SITE, day, dayTime, siteThumb } from '../../../lib/siteCms'
 
 type Inq = { id: number; created_at: string; name: string; grade: string; major: string; goal: string; campus: string }
 type Post = { id: number; board: string; title: string; images: string[]; status: string; published_at: string }
@@ -62,7 +62,7 @@ export default function SiteDashboard() {
             <ul className="sa-list">
               {posts.map(p => (
                 <li key={p.id}><Link to={`/admin/site/posts/${p.id}`} className="sa-li-img">
-                  <span className="th">{p.images[0] ? <img src={siteImg(p.images[0])} alt="" loading="lazy" /> : null}</span>
+                  <span className="th">{p.images[0] ? <img src={siteThumb(p.images[0])} alt="" loading="lazy" /> : null}</span>
                   <span><b>{p.title}</b><small>{BOARD_NAME[p.board]} · {day(p.published_at)}{p.status !== 'public' ? ` · ${p.status === 'hidden' ? '숨김' : '임시저장'}` : ''}</small></span>
                 </Link></li>
               ))}
