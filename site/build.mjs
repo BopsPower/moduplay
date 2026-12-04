@@ -110,7 +110,14 @@ try {
 } catch (e) { console.warn('영상: DB를 못 읽어 videos.json을 씁니다 —', e.message) }
 const PLAY = '<span class="play" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="#fff"/></svg></span>'
 function videos(opts) {
-  const list = (VIDS[opts.set] || []).slice(0, opts.limit ? Number(opts.limit) : undefined)
+  let all = VIDS[opts.set] || []
+  // 코치 페이지(group=inst·vocal·midi): 그 전공 코치가 나오는 공연을 먼저, 없으면 전체에서
+  if (opts.group) {
+    const ids = new Set(COACHES.filter(c => inGroup(c, opts.group)).map(c => c.id))
+    const mine = all.filter(v => (v.coach_ids || []).some(id => ids.has(id)))
+    all = mine.concat(all.filter(v => !mine.includes(v)))
+  }
+  const list = all.slice(0, opts.limit ? Number(opts.limit) : undefined)
   return `<!-- videos:${VIDS_SRC} -->` + vcards(list)
 }
 function vcards(list) {
