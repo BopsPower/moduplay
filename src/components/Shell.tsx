@@ -22,6 +22,8 @@ export default function Shell({ children, right, teacher, bottomBar }: { childre
   const nav = useNavigate()
   rememberView(loc.pathname)
   const adminView = isAdmin && loc.pathname.startsWith('/admin')
+  // 학원 사이트 관리(CMS) 화면들: /admin/site/*, 상담 신청, 사이트 영상
+  const siteAdmin = ['/admin/site', '/admin/inquiries'].some(p => loc.pathname.startsWith(p))
   // 코치 메뉴: 코치 화면이거나, 학생 기록 없는 코치이거나, 코치 화면에서 자료실·악보 보기로 넘어온 경우
   const shared = !loc.pathname.startsWith('/teacher') && !loc.pathname.startsWith('/admin')
   const coachNav = !adminView && (teacher || (isTeacher && (!student || (shared && lastView() !== 'student'))))
@@ -47,6 +49,7 @@ export default function Shell({ children, right, teacher, bottomBar }: { childre
   const links = (inTab: boolean) => (<>
             {adminView ? (
               <>
+                <Link to="/admin/site" className={siteAdmin ? 'on' : ''}>{inTab ? '사이트' : '학원 사이트'}</Link>
                 <Link to="/admin" className={loc.pathname === '/admin' ? 'on' : ''}>회원 관리</Link>
                 <Link to="/admin/scores" className={loc.pathname.startsWith('/admin/scores') ? 'on' : ''}>자료 전체</Link>
                 <Link to="/admin/practice" className={loc.pathname.startsWith('/admin/practice') ? 'on' : ''}>{inTab ? '학생 현황' : '학생 연습 현황'}</Link>

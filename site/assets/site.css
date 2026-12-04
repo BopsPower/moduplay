@@ -832,3 +832,20 @@ a.card:hover,a.card:focus-visible{border-color:var(--ink)}
 .mj-reward{margin-top:6px;font-size:15px;color:var(--muted)}
 .mj-links{display:flex;gap:10px;flex-wrap:wrap;align-self:center}
 @media (max-width:820px){.mj-cards,.mj-areas{grid-template-columns:1fr}.mj-plan > div{grid-template-columns:96px 1fr}}
+
+/* ── 띠 배너·팝업 (관리 화면에서 등록) ── */
+.sbar{position:relative;z-index:60;display:flex;align-items:center;gap:12px;padding:10px 48px 10px 16px;background:var(--orange,#f3791f);color:#fff;font-size:14.5px}
+.sbar p{margin:0 auto;text-align:center;line-height:1.5}
+.sbar span{opacity:.92}
+.sbar a{color:#fff;font-weight:700;text-decoration:underline;margin-left:6px;white-space:nowrap}
+.sbar button{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:34px;height:34px;border:0;border-radius:50%;background:rgba(0,0,0,.15);color:#fff;font-size:15px;cursor:pointer}
+.spop{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:16px;background:rgba(20,17,15,.55)}
+.spop-in{width:min(420px,100%);max-height:calc(100vh - 32px);overflow:auto;background:#fff;border-radius:20px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.spop-in img{display:block;width:100%;height:auto;border-radius:20px 20px 0 0}
+.spop-tx{padding:22px 22px 8px}
+.spop-tx h2{font-size:22px;line-height:1.35}
+.spop-tx p{margin-top:8px;color:var(--muted);font-size:15.5px}
+.spop-tx .btn{margin-top:16px;width:100%}
+.spop-ft{display:flex;border-top:1px solid var(--line);margin-top:14px}
+.spop-ft button{flex:1;padding:16px 10px;border:0;background:none;font-size:15px;font-weight:700;cursor:pointer;color:var(--ink)}
+.spop-ft button + button{border-left:1px solid var(--line)}

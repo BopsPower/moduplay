@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
-import Shell from '../../components/Shell'
+import SiteFrame from './site/SiteFrame'
+import { runRebuild } from '../../lib/siteCms'
 import { supabase } from '../../lib/supabase'
 
 // 관리자만: 학원 사이트 영상 (원장님 2026-12-04 "학원 공식 유튜브에서 자동으로 가져올 수 있게 어드민")
@@ -16,7 +16,6 @@ type Coach = { id: string; name: string; majors: string[] }
 const CATS: [string, string][] = [['success', '합격 영상'], ['performance', '코치 공연'], ['ensemble', '앙상블'], ['openmic', '오픈마이크·커버'], ['coach', '코치 영상(프로필에만)'], ['etc', '기타(사이트에 안 보임)']]
 const CAT_NAME = Object.fromEntries(CATS) as Record<string, string>
 const TABS: [Row['status'], string][] = [['review', '검토 대기'], ['public', '공개'], ['hidden', '숨김']]
-const SITES = ['https://modu-site-nu.vercel.app', 'https://www.modu-music.com']
 const box = { padding: '9px 11px', border: '1px solid #d1d5db', fontSize: 15, fontFamily: 'inherit', borderRadius: 8 } as const
 const day = (s: string | null) => s ? new Date(s).toLocaleDateString('ko-KR', { timeZone: 'Asia/Seoul', year: 'numeric', month: 'numeric', day: 'numeric' }) : ''
 // 이름 가리기: 홍길동 → 홍○동, 홍길 → 홍○, 남궁민수 → 남○○수
@@ -46,11 +45,8 @@ export default function AdminSiteVideos() {
     .then(({ data, error }) => { if (error) setErr('불러오지 못했어요: ' + error.message); else setRows((data ?? []) as Row[]) })
   useEffect(() => {
     load()
-    ;(async () => {
-      for (const s of SITES) {
-        try { const r = await fetch(s + '/data/coaches.json'); if (r.ok) { const j = await r.json(); if (Array.isArray(j) && j.length) { setCoaches(j); return } } } catch { /* 다음 주소 */ }
-      }
-    })()
+    // 코치 목록: 사이트 코치 프로필(site_coaches, 관리 화면에서 고침)
+    supabase.from('site_coaches').select('id,name,majors').order('sort').then(({ data }) => setCoaches((data ?? []) as Coach[]))
   }, [])
 
   const count = (s: Row['status']) => (rows ?? []).filter(r => r.status === s).length
@@ -81,22 +77,15 @@ export default function AdminSiteVideos() {
   }
   async function rebuild() {
     setBusy('rebuild')
-    const { error } = await supabase.functions.invoke('site-rebuild', { body: {} })
+    const ok = await runRebuild() // 공용(사이트 관리 틀 위쪽에 진행 상태가 보임)
     setBusy('')
-    if (error) {
-      let code = ''
-      try { code = (await (error as { context?: Response }).context?.json())?.error ?? '' } catch { /* */ }
-      say(code === 'no_hook' ? '사이트 반영 주소(배포 훅)가 아직 설정되지 않았어요. 원장님이 한 번 설정해 주셔야 해요.' : '사이트 반영을 시작하지 못했어요: ' + (code || error.message))
-      return
-    }
-    say('사이트를 다시 만들고 있어요. 1~2분 뒤 사이트에 보여요.')
+    say(ok ? '사이트를 다시 만들고 있어요. 1~2분 뒤 사이트에 보여요.' : '사이트 반영을 시작하지 못했어요. 잠시 뒤 다시 눌러 주세요.')
   }
 
   return (
-    <Shell>
+    <SiteFrame>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 14, maxWidth: 1000 }}>
         <div>
-          <p className="muted" style={{ margin: '0 0 4px', fontSize: 13 }}>관리자 화면 · 학원 사이트 · <Link to="/admin" style={{ color: 'var(--accent-deep)' }}>회원 관리 ›</Link></p>
           <h1 style={{ margin: 0 }}>사이트 영상</h1>
           <p className="muted" style={{ margin: '6px 0 0', fontSize: 13 }}>학원 유튜브에 올린 영상이 매일 새벽 '검토 대기'로 들어와요. 분류와 코치를 고르고, 학생 이름은 ○로 가린 뒤 공개해 주세요. 공개·숨김을 바꾼 뒤 [사이트에 반영하기]를 눌러야 사이트에 보여요.</p>
         </div>
@@ -163,6 +152,6 @@ export default function AdminSiteVideos() {
           )
         })}
       </div>
-    </Shell>
+    </SiteFrame>
   )
 }

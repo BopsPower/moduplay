@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
-import Shell from '../../components/Shell'
+import SiteFrame from './site/SiteFrame'
 import { supabase } from '../../lib/supabase'
 
 // 관리자만: 학원 사이트(www.modu-music.com) 상담 신청 (원장님 2026-12-04 "상담신청도 학원 DB에 + 관리자 화면")
@@ -54,10 +53,9 @@ export default function AdminInquiries() {
   }
 
   return (
-    <Shell>
+    <SiteFrame>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 14, maxWidth: 980 }}>
         <div>
-          <p className="muted" style={{ margin: '0 0 4px', fontSize: 13 }}>관리자 화면 · 학원 사이트 신청서 · <Link to="/admin" style={{ color: 'var(--accent-deep)' }}>회원 관리 ›</Link> · <Link to="/admin/site-videos" style={{ color: 'var(--accent-deep)' }}>사이트 영상 ›</Link></p>
           <h1 style={{ margin: 0 }}>상담 신청</h1>
           <p className="muted" style={{ margin: '6px 0 0', fontSize: 13 }}>개인정보예요. 상담 연락 말고는 쓰지 말아 주세요. 1년이 지난 신청은 자동으로 지워져요.</p>
         </div>
@@ -107,6 +105,6 @@ export default function AdminInquiries() {
           </div>
         ))}
       </div>
-    </Shell>
+    </SiteFrame>
   )
 }

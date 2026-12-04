@@ -186,4 +186,33 @@
       setTimeout(function () { location.href = '/thanks' }, 300)
     }
   })
+
+  // 띠 배너·팝업 (관리: 모두플레이 /admin/site/banners). 시작~종료 사이에만, 닫으면 오늘 하루 안 보임
+  var besc = function (x) { return String(x || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;') }
+  var bj = $('#site-banners')
+  if (bj) {
+    var list = []; try { list = JSON.parse(bj.textContent) } catch (x) {}
+    var now = Date.now(), today = new Date().toISOString().slice(0, 10)
+    var seen = function (id) { try { return localStorage.getItem('bn' + id) === today } catch (x) { return false } }
+    var hide = function (id) { try { localStorage.setItem('bn' + id, today) } catch (x) {} }
+    var live = list.filter(function (b) { return Date.parse(b.s) <= now && now < Date.parse(b.e) && !seen(b.id) })
+    var bar = live.filter(function (b) { return b.k === 'bar' })[0]
+    if (bar) {
+      var el = document.createElement('div'); el.className = 'sbar'; el.setAttribute('role', 'region'); el.setAttribute('aria-label', '알림')
+      el.innerHTML = '<p><b>' + besc(bar.t) + '</b>' + (bar.d ? ' <span>' + besc(bar.d) + '</span>' : '') + (bar.u ? ' <a href="' + besc(bar.u) + '">' + besc(bar.l || '자세히 보기') + '</a>' : '') + '</p><button type="button" aria-label="알림 닫기 (오늘 하루)">✕</button>'
+      el.querySelector('button').onclick = function () { hide(bar.id); el.remove() }
+      document.body.insertBefore(el, document.body.firstChild)
+    }
+    var pop = live.filter(function (b) { return b.k === 'popup' })[0]
+    if (pop) {
+      var pe = document.createElement('div'); pe.className = 'spop'; pe.setAttribute('role', 'dialog'); pe.setAttribute('aria-modal', 'true'); pe.setAttribute('aria-label', pop.t)
+      pe.innerHTML = '<div class="spop-in">' + (pop.i ? '<img src="' + besc(pop.i) + '" alt="">' : '') + '<div class="spop-tx"><h2>' + besc(pop.t) + '</h2>' + (pop.d ? '<p>' + besc(pop.d).replace(/\n/g, '<br>') + '</p>' : '') + (pop.u ? '<a class="btn or" href="' + besc(pop.u) + '">' + besc(pop.l || '자세히 보기') + '</a>' : '') + '</div><div class="spop-ft"><button type="button" data-day>오늘 하루 보지 않기</button><button type="button" data-x>닫기</button></div></div>'
+      var shut = function () { pe.remove() }
+      pe.querySelector('[data-day]').onclick = function () { hide(pop.id); shut() }
+      pe.querySelector('[data-x]').onclick = shut
+      pe.onclick = function (e) { if (e.target === pe) shut() }
+      document.addEventListener('keydown', function k(e) { if (e.key === 'Escape') { shut(); document.removeEventListener('keydown', k) } })
+      setTimeout(function () { document.body.appendChild(pe); pe.querySelector('[data-x]').focus() }, 600)
+    }
+  }
 })()

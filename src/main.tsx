@@ -27,6 +27,13 @@ const AdminPractice = React.lazy(() => import('./pages/admin/AdminPractice'))
 const AdminCoaches = React.lazy(() => import('./pages/admin/AdminCoaches'))
 const AdminInquiries = React.lazy(() => import('./pages/admin/AdminInquiries'))
 const AdminSiteVideos = React.lazy(() => import('./pages/admin/AdminSiteVideos'))
+// 학원 사이트 관리(CMS) — 원장님 2026-12-04
+const SiteDashboard = React.lazy(() => import('./pages/admin/site/SiteDashboard'))
+const SitePosts = React.lazy(() => import('./pages/admin/site/SitePosts'))
+const SitePostEdit = React.lazy(() => import('./pages/admin/site/SitePostEdit'))
+const SiteCoaches = React.lazy(() => import('./pages/admin/site/SiteCoaches'))
+const SiteCoachEdit = React.lazy(() => import('./pages/admin/site/SiteCoachEdit'))
+const SiteBanners = React.lazy(() => import('./pages/admin/site/SiteBanners'))
 import Students from './pages/teacher/Students'
 import Admin from './pages/admin/Admin'
 import AdminScores from './pages/admin/AdminScores'
@@ -119,6 +126,12 @@ function App() {
           <Route path="/admin/coaches" element={<AdminGuard><React.Suspense fallback={null}><AdminCoaches /></React.Suspense></AdminGuard>} />
           <Route path="/admin/inquiries" element={<AdminGuard><React.Suspense fallback={null}><AdminInquiries /></React.Suspense></AdminGuard>} />
           <Route path="/admin/site-videos" element={<AdminGuard><React.Suspense fallback={null}><AdminSiteVideos /></React.Suspense></AdminGuard>} />
+          <Route path="/admin/site" element={<AdminGuard><React.Suspense fallback={null}><SiteDashboard /></React.Suspense></AdminGuard>} />
+          <Route path="/admin/site/posts" element={<AdminGuard><React.Suspense fallback={null}><SitePosts /></React.Suspense></AdminGuard>} />
+          <Route path="/admin/site/posts/:id" element={<AdminGuard><React.Suspense fallback={null}><SitePostEdit /></React.Suspense></AdminGuard>} />
+          <Route path="/admin/site/coaches" element={<AdminGuard><React.Suspense fallback={null}><SiteCoaches /></React.Suspense></AdminGuard>} />
+          <Route path="/admin/site/coaches/:id" element={<AdminGuard><React.Suspense fallback={null}><SiteCoachEdit /></React.Suspense></AdminGuard>} />
+          <Route path="/admin/site/banners" element={<AdminGuard><React.Suspense fallback={null}><SiteBanners /></React.Suspense></AdminGuard>} />
           <Route path="/admin/soundslice" element={<AdminGuard><React.Suspense fallback={null}><SoundsliceImport /></React.Suspense></AdminGuard>} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

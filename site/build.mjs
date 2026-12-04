@@ -28,9 +28,24 @@ const MINE = [['온라인 레슨', 'https://www.modumak.co.kr/', '', '전공·�
 
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 const read = p => fs.readFileSync(p, 'utf8')
+// 학원 DB(Supabase) 읽기 — 관리 화면(모두플레이 /admin/site/*)에서 '공개'한 것만 보임. 못 읽으면 src/data/*.json 을 씀
+const SB_URL = 'https://stnyjclifmcbxeorcoje.supabase.co', SB_KEY = 'sb_publishable_hmkC7AtX0mpLovYJZbRkxA_C7ZQDZXm'
+async function sbGet(q) {
+  const r = await fetch(`${SB_URL}/rest/v1/${q}`, { headers: { apikey: SB_KEY }, signal: AbortSignal.timeout(15000) })
+  if (!r.ok) throw new Error('HTTP ' + r.status)
+  return r.json()
+}
 
 // 코치 카드 (src/data/coaches.json)
-const COACHES = fs.existsSync(path.join(SRC, 'data', 'coaches.json')) ? JSON.parse(read(path.join(SRC, 'data', 'coaches.json'))) : []
+let COACHES = fs.existsSync(path.join(SRC, 'data', 'coaches.json')) ? JSON.parse(read(path.join(SRC, 'data', 'coaches.json'))) : []
+let COACHES_SRC = 'json'
+try {
+  const rows = await sbGet('site_coaches?select=id,name,en,majors,tag,creds,photos,featured,sort&status=eq.public&order=sort.asc,name.asc')
+  if (!Array.isArray(rows) || rows.length < 10) throw new Error('rows ' + (rows && rows.length))
+  COACHES = rows.map(c => ({ id: c.id, name: c.name, en: c.en || '', majors: c.majors || [], tag: c.tag || '', creds: c.creds || [], src: c.photos || [], photo: null, ...(c.featured ? { featured: c.featured } : {}) }))
+  COACHES_SRC = 'db'
+  console.log('코치: DB에서', rows.length, '명')
+} catch (e) { console.warn('코치: DB를 못 읽어 coaches.json을 씁니다 —', e.message) }
 const GROUPS = { inst: ['피아노', '기타', '베이스', '드럼'], vocal: ['보컬'], midi: ['미디'] }
 const BERKLEE = c => c.creds.concat(c.tag || '').some(x => /버클리|Berklee/.test(x))
 const inGroup = (c, g) => !g || c.majors.some(m => (GROUPS[g] || [g]).includes(m))
@@ -142,12 +157,31 @@ function vyears(opts) {
 }
 
 // 소식 게시물 (src/data/posts.json) — 목록 카드 + 글마다 /news-0N/<번호> 페이지
-const POSTS = fs.existsSync(path.join(SRC, 'data', 'posts.json')) ? JSON.parse(read(path.join(SRC, 'data', 'posts.json'))) : []
+let POSTS = fs.existsSync(path.join(SRC, 'data', 'posts.json')) ? JSON.parse(read(path.join(SRC, 'data', 'posts.json'))) : []
+let POSTS_SRC = 'json'
+try {
+  const rows = []
+  for (let from = 0; ; from += 1000) { // 한 번에 1000개까지만 주므로 나눠 읽음
+    const part = await sbGet(`site_posts?select=id,board,title,body,images,youtube,notice,published_at&status=eq.public&order=notice.desc,published_at.desc&offset=${from}&limit=1000`)
+    rows.push(...part); if (part.length < 1000) break
+  }
+  if (rows.length < 50) throw new Error('rows ' + rows.length)
+  POSTS_SRC = 'db'
+  POSTS = rows.map(p => ({ b: p.board, id: String(p.id), title: p.title, notice: !!p.notice, date: p.published_at, text: p.body || '', imgs: p.images || [], yts: p.youtube || [] }))
+  console.log('소식: DB에서', rows.length, '개')
+} catch (e) { console.warn('소식: DB를 못 읽어 posts.json을 씁니다 —', e.message) }
+// 띠 배너·팝업 — 종료일이 지나지 않은 '켜짐'만. 시작·종료 시각은 방문자 브라우저에서 다시 확인(빌드 뒤에 끝나도 사라지게)
+let BANNERS = []
+try {
+  BANNERS = (await sbGet(`site_banners?select=id,kind,title,body,link_url,link_label,image_url,starts_at,ends_at&status=eq.on&ends_at=gt.${encodeURIComponent(new Date().toISOString())}&order=starts_at.asc`))
+    .map(b => ({ id: b.id, k: b.kind, t: b.title, d: b.body, u: b.link_url, l: b.link_label, i: b.image_url, s: b.starts_at, e: b.ends_at }))
+  console.log('배너:', BANNERS.length, '개')
+} catch (e) { console.warn('배너: DB를 못 읽음 —', e.message) }
 const BOARDS = { 'news-01': 'MODA 소식', 'news-02': '공연 소식', 'news-03': '이모저모' }
 const ymd = d => (d || '').slice(0, 10).replace(/-/g, '.')
 function postCards(opts) {
   const list = POSTS.filter(p => p.b === opts.board)
-  return list.map((p, i) => `<a class="pc${p.notice ? ' notice' : ''}" href="/${p.b}/${p.id}"${i >= 24 ? ' data-more hidden' : ''}><span class="th">${p.imgs[0] ? `<img src="${esc(p.imgs[0])}" alt="" loading="lazy">` : ''}</span><span class="tx">${p.notice ? '<span class="nt">공지</span>' : ''}<b>${esc(p.title)}</b><small>${ymd(p.date)}</small></span></a>`).join('')
+  return `<!-- posts:${POSTS_SRC} coaches:${COACHES_SRC} -->` + list.map((p, i) => `<a class="pc${p.notice ? ' notice' : ''}" href="/${p.b}/${p.id}"${i >= 24 ? ' data-more hidden' : ''}><span class="th">${p.imgs[0] ? `<img src="${esc(p.imgs[0])}" alt="" loading="lazy">` : ''}</span><span class="tx">${p.notice ? '<span class="nt">공지</span>' : ''}<b>${esc(p.title)}</b><small>${ymd(p.date)}</small></span></a>`).join('')
 }
 function postMore(opts) {
   const n = POSTS.filter(p => p.b === opts.board).length
@@ -220,6 +254,7 @@ function render(file, rawText) {
     bodyclass: meta.bodyclass || '', nav: navHtml(meta.nav), mnav: navHtml(meta.nav, true),
     mine: MINE.map(([t, h, , tip]) => `<a href="${h}" title="${tip}">${t}</a>`).join(''),
     head: (meta.head || '') + ldHtml, crumbs: crumbs(meta),
+    banners: BANNERS.length ? `<script type="application/json" id="site-banners">${JSON.stringify(BANNERS).replace(/</g, '\\u003c')}</script>` : '',
   }
   // 본문 안의 {{crumbs}} 같은 자리도 먼저 채움 (본문을 틀에 넣은 뒤에는 다시 안 훑음)
   map.body = body.replace(/\{\{(\w+)\}\}/g, (all, k) => (k in map ? map[k] : all))
