@@ -17,20 +17,27 @@ export default function SiteCoaches() {
   const load = () => supabase.from('site_coaches').select('*').order('sort').order('name').then(({ data, error }) => { if (error) say('불러오지 못했어요: ' + error.message); setRows((data ?? []) as C[]) })
   useEffect(() => { void load() }, [])
 
-  const list = useMemo(() => (rows ?? []).filter(c =>
-    (mj === '전체' || c.majors.includes(mj)) && (st === 'all' || (st === 'home' ? c.featured != null : c.status === st)) &&
-    (!q.trim() || (c.name + c.en + c.tag).toLowerCase().includes(q.trim().toLowerCase()))), [rows, mj, st, q])
-  const filtered = mj !== '전체' || st !== 'all' || !!q.trim()
+  // 보이는 순서 = 사이트 순서. '홈 대표 코치'를 고르면 홈에 나오는 순서(featured)대로, 나머지는 코치 페이지 순서(sort)대로
+  const home = st === 'home'
+  const list = useMemo(() => {
+    const l = (rows ?? []).filter(c =>
+      (mj === '전체' || c.majors.includes(mj)) && (st === 'all' || (st === 'home' ? c.featured != null : c.status === st)) &&
+      (!q.trim() || (c.name + c.en + c.tag).toLowerCase().includes(q.trim().toLowerCase())))
+    return home ? [...l].sort((a, b) => (a.featured ?? 99) - (b.featured ?? 99) || a.sort - b.sort) : l
+  }, [rows, mj, st, q, home])
+  const filtered = mj !== '전체' || (st !== 'all' && !home) || !!q.trim()
 
-  // 순서 바꾸기: 전체 순서에서 바로 앞·뒤 코치와 자리를 바꿈 (거른 상태에서는 거른 목록 기준)
+  // 순서 바꾸기: 보이는 목록에서 바로 옆 코치와 자리를 바꿈 (홈 대표 화면에서는 홈 순서를, 그 밖에는 코치 페이지 순서를)
   async function move(c: C, d: number) {
     if (!rows) return
     const i = list.indexOf(c), o = list[i + d]
     if (!o) return
     setBusy(true)
-    const a = c.sort === o.sort ? o.sort + d : o.sort, b = c.sort
-    const r1 = await supabase.from('site_coaches').update({ sort: a }).eq('id', c.id)
-    const r2 = await supabase.from('site_coaches').update({ sort: b }).eq('id', o.id)
+    const key = home ? 'featured' : 'sort'
+    const cv = (home ? c.featured : c.sort) ?? 0, ov = (home ? o.featured : o.sort) ?? 0
+    const a = cv === ov ? ov + d : ov
+    const r1 = await supabase.from('site_coaches').update({ [key]: a }).eq('id', c.id)
+    const r2 = await supabase.from('site_coaches').update({ [key]: cv }).eq('id', o.id)
     setBusy(false)
     if (r1.error || r2.error) return say('순서를 바꾸지 못했어요.')
     queueRebuild(); void load()
@@ -48,7 +55,9 @@ export default function SiteCoaches() {
         </div>
         <input type="search" placeholder="이름·소개로 찾기" value={q} onChange={e => setQ(e.target.value)} style={{ ...box, maxWidth: 240 }} aria-label="코치 찾기" />
       </div>
-      <p className="muted" style={{ margin: 0, fontSize: 13 }}>← → 는 코치 페이지에 나오는 순서예요. '홈 첫 화면 N번째'는 홈의 대표 코치 12명 칸에 나오는 순서로, 코치를 눌러 바꿔요.{filtered && ' 거른 목록에서는 바로 옆 코치와 자리를 바꿔요.'}</p>
+      <p className="sa-hint">{home
+        ? <>지금 보이는 순서가 <b>홈 첫 화면 '뮤지션 코치' 칸</b>의 순서예요. ← → 로 바꿔요. 홈에서 빼려면 코치를 눌러 '홈 대표 코치' 칸을 비워요.</>
+        : <>지금 보이는 순서가 <b>코치 페이지</b>(기악·보컬·미디작곡)의 순서예요. ← → 로 바꿔요. 홈 첫 화면 순서는 '홈 대표 코치'를 눌러 바꿔요.{filtered && ' 거른 목록에서는 바로 옆 코치와 자리를 바꿔요.'}</>}</p>
       {rows === null ? <p className="muted">불러오는 중…</p> : (
         <ul className="cc-grid">
           {list.map((c, i) => (
@@ -59,7 +68,11 @@ export default function SiteCoaches() {
                   <small>{c.majors.map(m => m === '미디' ? '미디·작곡' : m).join(' · ')}</small>
                   <b>{c.name}</b>
                   <span className="pills">
-                    {c.featured != null && <span className="pill" title={`홈 첫 화면 '뮤지션 코치'에 ${c.featured}번째로 나와요`} style={{ background: 'var(--accent-soft)', color: 'var(--accent-deep)' }}>홈 첫 화면 {c.featured}번째</span>}
+                    {c.featured != null && (() => {
+                      const rank = list.filter(x => x.featured != null && x.status === 'public').indexOf(c) + 1 // 홈에는 공개 코치만 나옴
+                      const label = c.status === 'hidden' ? '홈 대표(숨김이라 안 나옴)' : home ? `홈 ${rank}번째` : '홈 대표'
+                      return <span className="pill" title={c.status === 'hidden' ? '숨김이라 홈에도 안 나와요' : `홈 첫 화면 '뮤지션 코치' 칸에 나와요`} style={{ background: 'var(--accent-soft)', color: 'var(--accent-deep)' }}>{label}</span>
+                    })()}
                     {c.status === 'hidden' && <span className="pill">숨김</span>}
                   </span>
                 </span>
