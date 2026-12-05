@@ -13,7 +13,7 @@ import { CoachMajorsPicker, useMyCoachMajors } from '../components/CoachMajors'
 import EnsembleCards, { groupEnsemble } from '../components/EnsembleCards'
 import ToTop from '../components/ToTop'
 import { ensNo } from '../lib/ensemble'
-import { fetchAll } from '../lib/fetchAll'
+import { loadVisibleScores } from '../lib/visibleScores'
 
 // 예전 화면(관리)에서 쓰는 분류 아이콘
 const CAT_STYLE: Record<string, { bg: string; fg: string }> = {
@@ -98,8 +98,11 @@ export default function Board() {
   const set = (k: string, v: string) => { const n = new URLSearchParams(sp); if (v === '전체' || !v) n.delete(k); else n.set(k, v); setSp(n, { replace: true }) }
 
   useEffect(() => {
-    fetchAll(() => supabase.from('scores').select('*').not('visibility', 'in', '(admin,review,sent)').order('created_at', { ascending: false }).order('id'))
-      .then(({ data }) => { setScores((data ?? []) as Score[]); setLoading(false) })
+    // 지난번 목록을 먼저 보여 주고 새 목록으로 바꿈 (악보 1.4만 개 가까이 · 2026-12-05)
+    let live = true
+    loadVisibleScores(rows => { if (live) { setScores(rows); setLoading(false) } })
+      .then(({ data }) => { if (live && data.length) setScores(data); if (live) setLoading(false) })
+    return () => { live = false }
   }, [])
 
   // 코치 화면에서는 '코치끼리만' 자료도 자료실에 같이 보임 (이름 옆에 '코치끼리만' 표시). 학생 화면으로 볼 때는 빠짐

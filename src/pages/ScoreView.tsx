@@ -103,6 +103,7 @@ export default function ScoreView() {
   const audioRef = useRef<HTMLAudioElement | null>(null)
   const startedAtRef = useRef(0)
   const pagesLoadedRef = useRef(false)
+  const drawAskedRef = useRef(false) // 처음 열 때 그리기를 한 번만 부탁
   const sheetRef = useRef<HTMLDivElement | null>(null)
   const loopRef = useRef<Loop>(null)
   useEffect(() => { loopRef.current = loop }, [loop])
@@ -135,6 +136,7 @@ export default function ScoreView() {
 
   useEffect(() => {
     let timer: number | undefined
+    drawAskedRef.current = false
     async function load() {
       const { data: s } = await supabase.from('scores').select('*').eq('id', id).single()
       if (!s) return setStatus('nofile')
@@ -183,6 +185,13 @@ export default function ScoreView() {
       } else if (s.convert_status === 'failed') {
         setStatus(s.file_path.startsWith('demo/') ? 'nofile' : 'failed')
       } else {
+        // 코치·학생에게 열린 '변환 보류' 악보는 처음 여는 사람이 열 때 그림을 만듦 (원장님 2026-12-05 '처음 열 때 그리기')
+        // 관리자만 보기·검토 중인 악보는 그대로 둠(관리자는 [지금 악보 그리기]). 서버 함수가 볼 수 있는 사람인지 다시 확인함
+        if (s.convert_status === 'hold' && s.visibility !== 'admin' && s.visibility !== 'review' && !drawAskedRef.current) {
+          drawAskedRef.current = true
+          const { data: r, error } = await supabase.rpc('request_score_draw', { p_id: s.id })
+          if (!error && (r === 'pending' || r === 'busy')) setScore(x => x && { ...x, convert_status: 'pending' as const })
+        }
         setStatus('converting')
         timer = window.setTimeout(load, 8000) // 변환 중이면 8초마다 다시 확인
       }
@@ -619,7 +628,7 @@ export default function ScoreView() {
                 {drawMsg && <p role="status" style={{ margin: '8px 0 0', fontSize: 13 }}>{drawMsg}</p>}
               </div>
             ) : (
-              <MusicLoader label="악보를 준비하고 있어요" sub="처음 올린 악보는 30초쯤 걸려요. 이 화면은 자동으로 바뀌어요." />
+              <MusicLoader label="악보를 준비하고 있어요" sub="처음 여는 악보는 그림과 소리를 만드느라 30초~1분쯤 걸려요. 이 화면은 자동으로 바뀌어요." />
             ))}
             {status === 'nofile' && (
               <div className="loading">
