@@ -55,7 +55,7 @@ export default function Upload() {
   const [file, setFile] = useState<File | null>(null)
   const [yt, setYt] = useState(sp.get('yt') ?? '')
   const [title, setTitle] = useState('')
-  const [kind, setKind] = useState<string>(sp.get('mode') === 'yt' ? '시범 영상' : (BRAND.kinds as readonly string[]).includes(sp.get('kind') ?? '') ? sp.get('kind')! : '카피 악보')
+  const [kind, setKind] = useState<string>(sp.get('mode') === 'yt' ? '시범 영상' : (BRAND.kinds as readonly string[]).includes(sp.get('kind') ?? '') ? sp.get('kind')! : '곡 악보')
   const fromAdmin = sp.get('back') === 'admin'
   const [areas, setAreas] = useState<string[]>([])
   const [major, setMajor] = useState<string>(student?.class_name && (BRAND.majors as readonly string[]).includes(student.class_name) ? student.class_name : '')
@@ -141,7 +141,7 @@ export default function Upload() {
     if (!MATERIAL_EXT.test(f.name)) return setErr('올릴 수 있는 파일: PDF · MuseScore · MusicXML · MIDI · Guitar Pro · 음원(mp3·m4a·wav)' + (isTeacher ? ' · 음원 묶음 ZIP' : ''))
     if (f.size > LIMIT) return setErr(`${Math.round(f.size / MB)}MB예요. 50MB까지 올릴 수 있어요.`)
     setFile(f)
-    if (kind === ZIP_KIND) setKind(/\.(mp3|m4a|wav|aac)$/i.test(f.name) ? '반주·MR' : '카피 악보')
+    if (kind === ZIP_KIND) setKind(/\.(mp3|m4a|wav|aac)$/i.test(f.name) ? '반주·MR' : '곡 악보')
     setDrum(null); setEdrum(false)
     if (isMidiName(f.name)) {
       f.arrayBuffer().then(buf => {
@@ -220,7 +220,7 @@ export default function Upload() {
         {!editId && (
           <>
             <div className="seg" role="tablist" aria-label="올리는 방법">
-              <button type="button" role="tab" aria-selected={mode === 'file'} className={mode === 'file' ? 'on' : ''} onClick={() => { setMode('file'); if (kind === '시범 영상') setKind('카피 악보') }}>파일 올리기</button>
+              <button type="button" role="tab" aria-selected={mode === 'file'} className={mode === 'file' ? 'on' : ''} onClick={() => { setMode('file'); if (kind === '시범 영상') setKind('곡 악보') }}>파일 올리기</button>
               <button type="button" role="tab" aria-selected={mode === 'yt'} className={mode === 'yt' ? 'on' : ''} onClick={() => { setMode('yt'); setKind('시범 영상') }}>▶ 유튜브 영상만</button>
             </div>
             {mode === 'file' && (

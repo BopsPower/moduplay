@@ -57,11 +57,11 @@ const KINDS = ['전체', ...BRAND.kinds.filter(k => !BRAND.hiddenKinds.includes(
 // - '전체'로 볼 때: 이 세 가지는 칸마다 몇 개씩 크게, 나머지 종류는 아래 '그 밖의 자료' 단추로
 // - 같은 종류 안에서는 내 전공 → (싱어송라이터의 보컬 같은) 이어진 전공 → 공통 → 다른 전공, 그다음 새로 올린 순
 // - 📌 필수 자료는 목록 맨 위로 끌어올리지 않고 따로: PC는 오른쪽 칸, 휴대폰·태블릿은 접힌 칸 (홈 맨 위에도 그대로 있음)
-const MAIN_KINDS = ['교재', '카피 악보', '곡 악보']
+const MAIN_KINDS = ['교재', '곡 악보'] // 2026-12-05 카피 악보와 곡 악보를 '악보' 하나로
 const KIND_ORDER = [...MAIN_KINDS, ...BRAND.kinds.filter(k => !MAIN_KINDS.includes(k))]
 const kindRank = (k: string) => { const i = KIND_ORDER.indexOf(k); return i < 0 ? KIND_ORDER.length : i }
-const SEC_N: Record<string, number> = { 교재: 9, '카피 악보': 6, '곡 악보': 6 } // '전체'에서 칸마다 먼저 보이는 개수
-const SEC_TITLE: Record<string, string> = { '곡 악보': '🎵 리드시트·곡 악보' }
+const SEC_N: Record<string, number> = { 교재: 9, '곡 악보': 12 } // '전체'에서 칸마다 먼저 보이는 개수
+const SEC_TITLE: Record<string, string> = { '곡 악보': '🎼 악보' }
 
 // 📌 필수 자료 목록 (오른쪽 칸 · 접힌 칸 같이 씀)
 function PinList({ pins }: { pins: Score[] }) {

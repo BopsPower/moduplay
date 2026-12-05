@@ -19,7 +19,7 @@ const AUTO: [string, string][] = [['auto:뮤지션', '뮤지션·장르 자동�
 const PREF = 'mp_admin_scores_filter'
 // 자료 묶음: 관리자 화면 맨 위 탭 (저장된 종류 값은 그대로, 보기만 묶음)
 const GROUPS: { key: string; label: string; kinds: string[]; add: string }[] = [
-  { key: 'score', label: '🎼 악보', kinds: ['곡 악보', '카피 악보', '연습 악보'], add: '/upload?kind=카피 악보&back=admin' },
+  { key: 'score', label: '🎼 악보', kinds: ['곡 악보', '카피 악보', '연습 악보'], add: '/upload?kind=곡 악보&back=admin' },
   { key: 'book', label: '📕 교재', kinds: ['교재'], add: '/upload?kind=교재&back=admin' },
   { key: 'audio', label: '🎧 반주·MR·녹음', kinds: ['반주·MR', '가이드 녹음'], add: '/upload?kind=반주·MR&back=admin' },
   { key: 'ens', label: '🎸 앙상블', kinds: ['앙상블'], add: '/upload?kind=앙상블&back=admin' },

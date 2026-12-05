@@ -3,7 +3,7 @@ import { supabase, type Score } from './supabase'
 
 // 예전 자료(종류 칸이 비어 있음)는 악보 분류로 종류를 정함
 const LEGACY_KIND: Record<string, string> = {
-  '카피': '카피 악보', '릭': '연습 악보', '리듬': '연습 악보', '초견': '연습 악보', '보이싱·이론': '정리표',
+  '카피': '곡 악보', '카피 악보': '곡 악보', '릭': '연습 악보', '리듬': '연습 악보', '초견': '연습 악보', '보이싱·이론': '정리표',
   '편곡': '곡 악보', '연습곡': '곡 악보', '과제곡': '곡 악보',
 }
 export function kindOf(s: Pick<Score, 'kind' | 'category'> & Partial<Pick<Score, 'file_path' | 'youtube_url'>>): string {

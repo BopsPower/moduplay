@@ -104,7 +104,7 @@ export default function Send() {
       setBusy('보내는 중…')
       const major = (student as { major?: string | null }).major ?? null
       const r = await uploadScore({
-        file, title: name, category: '기타', kind: what === 'copy' ? '카피 악보' : what === 'yt' ? '시범 영상' : '기타',
+        file, title: name, category: '기타', kind: what === 'copy' ? '곡 악보' : what === 'yt' ? '시범 영상' : '기타',
         major: major ?? undefined, visibility: 'sent', description: msg, createdBy: session.user.id,
         youtubeUrl: what === 'yt' ? yt.trim() : null,
         tags: [`auto:보낸이:${student.name ?? '학생'}`, `auto:보낸것:${what}`],

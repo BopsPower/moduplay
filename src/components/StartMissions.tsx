@@ -41,7 +41,7 @@ export default function StartMissions({ uid, coach }: { uid: string; coach?: boo
         ])
         if (!live) return
         setItems([
-          { ok: has(sc), ic: '🎼', t: '악보 올리기', d: 'PDF·MusicXML 악보를 올리면 담당 전공 학생들이 바로 봐요', to: '/upload?kind=' + encodeURIComponent('카피 악보'), go: '올리기' },
+          { ok: has(sc), ic: '🎼', t: '악보 올리기', d: 'PDF·MusicXML 악보를 올리면 담당 전공 학생들이 바로 봐요', to: '/upload?kind=' + encodeURIComponent('곡 악보'), go: '올리기' },
           { ok: has(au), ic: '🎹', t: '반주·음원 올리기', d: '반주(MR)·시범 음원을 올리면 학생이 느리게·구간 반복으로 연습해요', to: '/upload?kind=' + encodeURIComponent('반주·MR'), go: '올리기' },
           { ok: flag('send-clip'), ic: '📨', t: '유튜브 구간을 학생에게 보내기', d: '연습 플레이어에서 속도·A–B 구간을 맞추고 \'학생에게 이 구간 보내기\'', to: '/player', go: '써 보기' },
           { ok: has(st1) || has(st2), ic: '👥', t: '내 학생 추가하기', d: '담당 전공 학생이 추천돼요. 내 학생으로 추가하면 연결돼요', to: '/teacher', go: '추가' },
